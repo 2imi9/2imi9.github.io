@@ -1,7 +1,7 @@
 // Edit these to make the page yours.
 const CONFIG = {
   githubUser: "2imi9",  // your GitHub username: loads your public repos into the Projects folder
-  featured: ["LocalPilot", "OlmoEarth-Agent", "olmoearth_inferenceX", "kelpcheck", "nano-LMcache"], // in order; [] = most-starred
+  featured: ["olmoearth_inferenceX", "LocalPilot", "OlmoEarth-Agent", "kelpcheck", "nano-LMcache"], // in order; [] = most-starred
   max: 6,               // how many project cards to show
   email: "qi.zim@northeastern.edu",
 };
