@@ -10,9 +10,11 @@ A one-page personal site for GitHub Pages: plain HTML, CSS and a little JavaScri
 
 The ocean current at the top lives in `ocean.js`; its color is set on `#flow` in `styles.css`. It is illustrative, not real data. To turn it off, remove the `ocean.js` line from `index.html`.
 
+`icon.svg` is the browser tab icon, `apple-touch-icon.png` the phone home-screen icon, and `share.png` the picture shown when the link is shared.
+
 ## Publish on GitHub Pages
 
 1. Create a public repository named `<username>.github.io`.
-2. Add `index.html`, `styles.css`, `main.js` and `ocean.js` to it and push.
+2. Add `index.html`, `styles.css`, `main.js`, `ocean.js`, `icon.svg`, `apple-touch-icon.png` and `share.png` to it and push. Change the `2imi9.github.io` addresses at the top of `index.html` to yours.
 3. In the repository's **Settings → Pages**, set the source to the `main` branch, root folder.
 4. Your site appears at `https://<username>.github.io` within a minute or two.
