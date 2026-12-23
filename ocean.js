@@ -10,17 +10,18 @@
 
   const INK = .5,            // darkest a line gets, 0 to 1
         BEHIND_TEXT = .36,   // how much of that is left behind the headline
-        SPEED = 1.15,        // speed of the jet, px per step
+        SLOW = .22,          // pace of everything: 1 is brisk, .22 is a slow drift
+        SPEED = 1.15,        // strength of the jet next to the eddies, which also sets how long its lines are
         WIDTH = .085,        // half-width of the jet, as a share of the height
         EDDIES = 1,          // how many eddies: 0 is none, 2 is double
         ROUGH = 1,           // how strongly turbulence bends the flow: 0 is smooth
         AREA = 125,          // px² per speck: lower is denser
         TAIL = 48;           // steps a line lasts
-  const CELL = 12, LEVELS = 12, TICK = 1000 / 60;
+  const CELL = 12, LEVELS = 24, TICK = 1000 / 60;
 
   const ctx = canvas.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)");
   const rand = (a, b) => a + Math.random() * (b - a), clamp = (x) => x < 0 ? 0 : x > 1 ? 1 : x;
-  let w = 0, h = 0, nx = 0, ny = 0, u, v, psi, mask, waves = [], specks = [], eddies = [], ink = "", raf = 0, then = 0, owed = 0, clock = 0, seen = true;
+  let w = 0, h = 0, nx = 0, ny = 0, u, v, psi, mask, waves = [], specks = [], eddies = [], ink = "", raf = 0, then = 0, clock = 0, filled = 0, seen = true;
 
   // the jet's middle line; its bends travel slowly
   function jet(x) {
@@ -75,10 +76,11 @@
 
   function place(s) { s.x = Math.random() * (w + 160) - 160; s.y = Math.random() * h; s.life = rand(80, 300); s.pts.length = 0; s.dark = 0; }
 
-  function step() {
-    clock++;
-    for (const e of eddies) { e.age++; e.x -= .1; e.tilt += e.spin; }   // eddies drift slowly west, as real ones do
-    if (clock % 4 === 0) {
+  function step(k) {                                            // k is how much time passes; 1 is a sixtieth of a second at full pace
+    clock += k;
+    for (const e of eddies) { e.age += k; e.x -= .1 * k; e.tilt += e.spin * k; }   // eddies drift slowly west, as real ones do
+    if (clock - filled >= 2) {
+      filled = clock;
       eddies = eddies.filter((e) => e.age < e.life);
       if (eddies.length < w * h / 76000 * EDDIES) addEddy();
       water();
@@ -86,11 +88,11 @@
     for (const s of specks) {
       const p = s.pts;
       if (p.length && clock - p[3] > TAIL) p.splice(0, 5);
-      if (--s.life <= 0 || s.x > w + 20) { if (!p.length) place(s); s.dark = 0; continue; }
+      if ((s.life -= k) <= 0 || s.x > w + 20) { if (!p.length) place(s); s.dark = 0; continue; }
       const gx = s.x / CELL, gy = s.y / CELL, a = at(u, gx, gy), b = at(v, gx, gy), fast = Math.hypot(a, b);
       if (fast < .08) { s.dark = 0; continue; }
-      const hx = gx + a / 2 / CELL, hy = gy + b / 2 / CELL;     // look half a step ahead, so curves stay round
-      s.x += at(u, hx, hy); s.y += at(v, hx, hy);
+      const hx = gx + a * k / 2 / CELL, hy = gy + b * k / 2 / CELL;     // look half a step ahead, so curves stay round
+      s.x += at(u, hx, hy) * k; s.y += at(v, hx, hy) * k;
       const was = s.dark, dark = clamp((fast / SPEED - .3) / .9);
       if (dark < .02) { s.dark = 0; continue; }
       if (!was) s.since = clock;
@@ -119,14 +121,13 @@
   }
 
   function frame(now) {
-    owed = Math.min(owed + now - then, TICK * 3); then = now;
-    let moved = false;
-    while (owed >= TICK - .5) { owed -= TICK; step(); moved = true; }
-    if (moved) draw();
+    if (now - then > 30) {                                      // 30 pictures a second is plenty for a slow drift, and easy on batteries
+      step(Math.min((now - then) / TICK, 4) * SLOW); draw(); then = now;
+    }
     raf = seen && !still.matches ? requestAnimationFrame(frame) : 0;
   }
   function start() {
-    if (!still.matches && !raf && seen) { then = performance.now(); owed = 0; raf = requestAnimationFrame(frame); }
+    if (!still.matches && !raf && seen) { then = performance.now(); raf = requestAnimationFrame(frame); }
   }
 
   function readColor() { ink = getComputedStyle(canvas).color; if (w) draw(); }
@@ -159,7 +160,7 @@
       }
       mask[j * nx + i] = BEHIND_TEXT + (1 - BEHIND_TEXT) * away * away * (3 - 2 * away);
     }
-    if (fresh) { for (let i = 0; i < TAIL; i++) step(); draw(); start(); }   // begin with the water already moving
+    if (fresh) { for (let i = 0; i < TAIL * 1.5; i++) step(1); draw(); start(); }   // begin with the water already moving
   }
 
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", readColor);
