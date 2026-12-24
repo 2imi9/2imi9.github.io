@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-view="plain">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ziming Qi</title>
-<meta name="claude:search" content="A personal developer homepage for GitHub Pages in a warm paper-and-pastel style. Sections are stacked like folders in a filing drawer, with folder tabs as navigation: projects, about and contact. A light ocean current with turning eddies drifts behind the headline. Project cards can load live from a GitHub account. Also known as a portfolio site or personal website.">
 <meta name="description" content="Ziming Qi. AI for science and good: Earth observation, ocean modeling, and geospatial foundation models.">
 <link rel="canonical" href="https://2imi9.github.io/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -24,79 +23,105 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="styles.css">
+<script>try { if (localStorage.getItem("view") === "color") document.documentElement.dataset.view = "color"; } catch { /* private window: stay plain */ }</script>
 </head>
 <body>
 <canvas id="flow" aria-hidden="true"></canvas>
 
-<header class="top band">
-  <a class="mark" href="#">2imi9</a>
-  <a class="toplink" data-gh href="https://github.com/2imi9">GitHub ↗</a>
+<header class="intro band">
+  <nav aria-label="Sections"><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#places">Places</a><a href="#contact">Contact</a>
+    <span class="view" role="group" aria-label="Page style"><button type="button" data-set="color">Color</button><button type="button" data-set="plain">Plain</button></span></nav>
+  <img class="photo" src="photo.jpg" width="400" height="400" alt="Portrait of Ziming Qi">
+  <h1>Ziming Qi</h1>
+  <p class="tagline">I build AI for science and good.</p>
+  <p class="about">I work on geospatial foundation models, mostly with OlmoEarth. I'm interested in how they can be evaluated autonomously, and in optimizing large models at the inference level so they run faster.</p>
+  <p class="icons">
+    <a data-gh href="https://github.com/2imi9" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg></a>
+    <a data-email href="mailto:zimingqi26@gmail.com" title="zimingqi26@gmail.com"><svg viewBox="0 0 24 24" role="img" aria-label="Email"><path d="M2.6 3h18.8c1.1 0 2 .66 2.4 1.6L12 12.6.2 4.6C.6 3.66 1.5 3 2.6 3ZM0 7l12 8.1L24 7v11.4c0 1.44-1.16 2.6-2.6 2.6H2.6C1.16 21 0 19.84 0 18.4Z"/></svg></a>
+    <a href="https://www.linkedin.com/in/ziming-qi-090a4029a" title="LinkedIn"><svg viewBox="-1.3 -1.3 26.6 26.6" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+  </p>
 </header>
 
-<section class="hero band">
-  <div class="hero-text">
-    <h1>Hi, I'm Ziming. I build AI for science and&nbsp;good.</h1>
-    <p class="lede">I'm interested in Earth observation, ocean modeling, and how geospatial foundation models can be evaluated autonomously.</p>
-    <div class="actions">
-      <a class="btn" href="#projects">See my work</a>
-    </div>
-  </div>
-</section>
-
-<nav class="drawer" aria-label="Sections">
-  <div class="layer" style="--i:0;--c:var(--slate)"><a class="tab" href="#contact">Contact</a><span class="body"></span></div>
-  <div class="layer" style="--i:1;--c:var(--sand)"><a class="tab" href="#about">About</a><span class="body"></span></div>
-  <div class="layer" style="--i:2;--c:var(--sage)"><a class="tab" href="#projects">Projects</a><span class="body"></span></div>
-</nav>
-
 <main>
-  <section id="projects" class="folder band" style="--c:var(--sage)">
-    <div class="head">
-      <h2>Things I've built</h2>
-      <a class="more" data-gh href="https://github.com/2imi9">All repositories ↗</a>
-    </div>
-    <div class="grid" id="repos">
-      <a class="card" href="https://github.com/2imi9/olmoearth_inferenceX"><span class="ctab">Python</span><h3>olmoearth_inferenceX</h3><p>Checks Earth-observation maps: where they&#x27;re likely wrong, how accurate they are from a few labels, and which of two maps is better.</p><span class="meta"><i class="dot-s"></i>Python<span>★ 1</span></span></a>
-      <a class="card" href="https://github.com/2imi9/LocalPilot"><span class="ctab">Python</span><h3>LocalPilot</h3><p>Autonomous ML research agent that reads papers, proposes experiments, and trains models on a single consumer GPU — zero cloud APIs.</p><span class="meta"><i class="dot-s"></i>Python<span>★ 10</span></span></a>
-      <a class="card" href="https://github.com/2imi9/OlmoEarth-Agent"><span class="ctab">Python</span><h3>OlmoEarth-Agent</h3><p>Agent for OlmoEarth Studio</p><span class="meta"><i class="dot-s"></i>Python<span>★ 3</span></span></a>
-      <a class="card" href="https://github.com/2imi9/kelpcheck"><span class="ctab">Python</span><h3>kelpcheck</h3><p>A giant kelp map that knows where to check: OlmoEarth fine-tuned on Sentinel-2 with Kelpwatch labels, tested against blind NAIP hand labels.</p><span class="meta"><i class="dot-s"></i>Python<span>★ 0</span></span></a>
-      <a class="card" href="https://github.com/2imi9/nano-LMcache"><span class="ctab">Python</span><h3>nano-LMcache</h3><p>A minimal, readable prefix cache for LLM serving (a nano-LMCache): chunk hashing + LRU CPU KV store + model-aware KV geometry. Runs on CPU.</p><span class="meta"><i class="dot-s"></i>Python<span>★ 2</span></span></a>
+  <section id="kelp" class="band">
+    <div class="kelp" role="img" aria-label="Giant kelp swaying in the swell, drawn in small strokes"></div>
+  </section>
+
+  <section id="experience" class="band sand">
+    <h2>Experience</h2>
+    <ul class="jobs" role="list">
+      <li><b>Ai2</b> <span class="years">2026–now</span><p>Student collaborator on OlmoEarth</p></li>
+      <li><b>MIT</b> <span class="years">Summer 2026</span><p>Research assistant on <a href="https://github.com/2imi9/ECCO-DarwinDiff">ECCO-DarwinDiff</a>, differentiable ocean biogeochemistry</p></li>
+      <li><b>Tsinghua University</b> <span class="years">Summer 2026</span><p>ML systems engineer intern: speculative decoding, KV cache offloading</p></li>
+      <li><b>vLLM</b> <span class="years">2026</span><p>Contributor: quantized Gemma 4 and Qwen3.5, DFlash2 fix for AMD</p></li>
+      <li><b>Sunlune</b> <span class="years">Summer 2025</span><p>Software engineer intern: LLM workload data for designing AI chips</p></li>
+    </ul>
+  </section>
+
+  <section id="projects" class="band sage">
+    <h2>Projects</h2>
+    <ul class="projects" id="repos" role="list">
+        <li><a href="https://github.com/2imi9/olmoearth_inferenceX">olmoearth_inferenceX</a><span class="stars">★ 1</span><p>Checks Earth-observation maps: where they&#x27;re likely wrong, how accurate they are from a few labels, and which of two maps is better.</p></li>
+        <li><a href="https://github.com/2imi9/LocalPilot">LocalPilot</a><span class="stars">★ 10</span><p>Autonomous ML research agent that reads papers, proposes experiments, and trains models on a single consumer GPU — zero cloud APIs.</p></li>
+        <li><a href="https://github.com/2imi9/OlmoEarth-Agent">OlmoEarth-Agent</a><span class="stars">★ 3</span><p>Agent for OlmoEarth Studio</p></li>
+        <li><a href="https://github.com/2imi9/kelpcheck">kelpcheck</a><p>A giant kelp map that knows where to check: OlmoEarth fine-tuned on Sentinel-2 with Kelpwatch labels, tested against blind NAIP hand labels.</p></li>
+        <li><a href="https://github.com/2imi9/nano-LMcache">nano-LMcache</a><span class="stars">★ 2</span><p>A minimal, readable prefix cache for LLM serving (a nano-LMCache): chunk hashing + LRU CPU KV store + model-aware KV geometry. Runs on CPU.</p></li>
+    </ul>
+    <p class="more"><a data-gh href="https://github.com/2imi9">All repositories</a></p>
+  </section>
+
+  <!-- The satellites behind maps like the ones below, in 3D: turn them, tap a part, take them apart (satellite.js). Color view only. The still picture shows until the model runs, and wherever it cannot. -->
+  <section id="satellites" class="band sand" aria-label="Satellites">
+    <div class="stage"><img src="satellite/sentinel-2.webp" width="1632" height="760" alt="Sentinel-2: a gold box with a camera in front and one long solar wing" loading="lazy"></div>
+    <div>
+      <ul class="stops" role="list">
+        <li><button type="button" value="Sentinel-1" data-still="satellite/sentinel-1.webp" data-alt="Sentinel-1: a gold box between two long solar wings, with a long flat radar antenna below" aria-pressed="false">Sentinel-1</button> <span class="years">radar</span></li>
+        <li><button type="button" value="Sentinel-2" data-still="satellite/sentinel-2.webp" data-alt="Sentinel-2: a gold box with a camera in front and one long solar wing" aria-pressed="true">Sentinel-2</button> <span class="years">camera</span></li>
+      </ul>
+      <p class="meaning">Sentinel-2 took the pictures for the map below.</p>
+      <label class="apart">Take apart <input type="range" min="0" max="1" step=".02" value="0"></label>
     </div>
   </section>
 
-  <section id="about" class="folder band" style="--c:var(--sand)">
-    <a class="stab" href="#about" style="--x:1">About</a>
-    <div class="cols">
-      <div>
-        <h2>About</h2>
-        <p>I work on satellite imagery and ocean models, mostly with OlmoEarth. I'm also interested in model optimization at the inference level: making large models faster and cheaper to run.</p>
-      </div>
-      <div>
-        <h3 class="label">Now</h3>
-        <ul class="now">
-          <li>Checking map accuracy with olmoearth_inferenceX</li>
-          <li>Mapping giant kelp from Sentinel-2 with kelpcheck</li>
-          <li>A differentiable ECCO-Darwin ocean model in PyTorch</li>
-        </ul>
-      </div>
-    </div>
+  <section id="places" class="band mist">
+    <figure>
+      <div class="map" role="img" aria-label="The city from space, turning from a satellite photo on the left into colored squares on the right"><img src="places/boston.webp" width="1200" height="1200" alt="" loading="lazy"><svg viewBox="0 0 1200 1200" aria-hidden="true"><path class="hair" d="M89 48h14M96 41v14M89 1168h14M96 1161v14M217 48h14M224 41v14M217 1168h14M224 1161v14M345 48h14M352 41v14M345 1168h14M352 1161v14M473 48h14M480 41v14M473 1168h14M480 1161v14M601 48h14M608 41v14M601 1168h14M608 1161v14M729 48h14M736 41v14M729 1168h14M736 1161v14M857 48h14M864 41v14M857 1168h14M864 1161v14M985 48h14M992 41v14M985 1168h14M992 1161v14M1113 48h14M1120 41v14M1113 1168h14M1120 1161v14M33 96h14M40 89v14M1165 96h14M1172 89v14M33 224h14M40 217v14M1165 224h14M1172 217v14M33 352h14M40 345v14M1165 352h14M1172 345v14M33 480h14M40 473v14M1165 480h14M1172 473v14M33 608h14M40 601v14M1165 608h14M1172 601v14M33 736h14M40 729v14M1165 736h14M1172 729v14M33 864h14M40 857v14M1165 864h14M1172 857v14M33 992h14M40 985v14M1165 992h14M1172 985v14M33 1120h14M40 1113v14M1165 1120h14M1172 1113v14M608 20V452M608 764V1185M20 608H452M764 608H1185M96 96H1120V1120H96Z"/><circle class="ring" cx="608" cy="608" r="156"/><path class="ring" d="M608 578v60M578 608h60M718 718L870 870"/><g class="tag"><rect class="slab" x="800" y="930" width="312" height="112"/><text class="place" x="822" y="980">Boston, MA</text><text class="tiny" x="822" y="1016">42.36° N  71.06° W</text></g><g class="bar"><path class="scale" d="M128 1088v-14h200v14"/><rect class="slab" x="128" y="1026" width="74" height="36"/><text class="tiny" x="138" y="1052">2 km</text></g></svg></div>
+      <figcaption>
+        <h2>Places</h2>
+        <!-- Oldest first; the last one is where I live now. To add a place, make its map (see README) and add a line. -->
+        <ol class="stops" role="list">
+          <li><button type="button" data-map="places/cleveland.webp" data-at="41.50° N  81.69° W">Cleveland, OH</button> <span class="years">2023</span></li>
+          <li><button type="button" data-map="places/boston.webp" data-at="42.36° N  71.06° W">Boston, MA</button> <span class="years">2024–2026</span></li>
+        </ol>
+        <p>Left: what Sentinel-2 sees. Right: what OlmoEarth sees, at 10 meters per pixel. Similar ground shares a color.</p>
+        <div class="swatches" role="group" aria-label="What the colors show">
+          <button type="button" style="background:#dccbbf" data-color="dccbbf" aria-label="Homes and streets"></button>
+          <button type="button" style="background:#e89781" data-color="e89781" aria-label="Paved and bare ground"></button>
+          <button type="button" style="background:#e6c36c" data-color="e6c36c" aria-label="Runways and highways"></button>
+          <button type="button" style="background:#aab6bb" data-color="aab6bb" aria-label="Large roofs"></button>
+          <button type="button" style="background:#c9d7c9" data-color="c9d7c9" aria-label="Shoreline and piers"></button>
+          <button type="button" style="background:#3b7354" data-color="3b7354" aria-label="Trees and grass"></button>
+          <button type="button" style="background:#1d3d47" data-color="1d3d47" aria-label="Water"></button>
+        </div>
+        <p class="meaning" aria-live="polite">Point at or tap a color to see what it shows.</p>
+        <p class="credit">Contains modified Copernicus Sentinel data 2026. Embedding from OlmoEarth-v1-Base by Ai2, color groups named by eye. Map style inspired by Anton Elfilter's collage posters.</p>
+      </figcaption>
+    </figure>
   </section>
 
-  <section id="contact" class="folder band" style="--c:var(--slate)">
-    <a class="stab" href="#contact" style="--x:2">Contact</a>
-    <h2 class="big">Say hello.</h2>
-    <div class="actions">
-      <a class="btn" id="email" href="mailto:qi.zim@northeastern.edu">qi.zim@northeastern.edu</a>
-      <button class="btn btn-2" id="copy" type="button">Copy email</button>
-    </div>
+  <section id="contact" class="band char">
+    <h2>Say hello</h2>
+    <p class="ask">For open-source collaborations, email me.</p>
+    <p class="address"><a data-email id="email" href="mailto:zimingqi26@gmail.com">zimingqi26@gmail.com</a></p>
+    <img class="shape" src="shapes/contact.webp" width="480" height="480" alt="" loading="lazy">
   </section>
 </main>
 
-<footer class="foot band">
-  <span>© <span id="year">2026</span> Ziming Qi</span>
-</footer>
+<footer class="band">© <span id="year">2026</span> Ziming Qi <span class="source">Kelp drawn from a photo © Ralph Pace</span></footer>
 
 <script src="main.js"></script>
 <script src="ocean.js"></script>
+<script src="kelp.js"></script>
+<script src="satellite.js"></script>
 </body>
 </html>

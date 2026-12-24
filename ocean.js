@@ -1,15 +1,15 @@
-/* An ocean current behind the headline: a meandering jet, like the Gulf Stream, that sheds turning eddies.
+/* An ocean current behind the introduction: a meandering jet, like the Gulf Stream, that sheds turning eddies.
    Eddies above the jet turn clockwise and those below turn counter-clockwise, as in the northern hemisphere.
    Finer turbulence stretches and tangles all of it, so no eddy stays a perfect circle.
    Thousands of invisible specks float in it, each drawing a hairline. Faster water is darker.
    One color, set on #flow in styles.css. Illustrative, not real data. It pauses when scrolled out of view.
    Visitors who prefer reduced motion get a still picture. */
 (() => {
-  const canvas = document.getElementById("flow"), drawer = document.querySelector(".drawer");
-  if (!canvas || !drawer) return;
+  const canvas = document.getElementById("flow"), intro = document.querySelector(".intro");
+  if (!canvas || !intro) return;
 
-  const INK = .5,            // darkest a line gets, 0 to 1
-        BEHIND_TEXT = .36,   // how much of that is left behind the headline
+  const INK = .46,           // darkest a line gets, 0 to 1
+        BEHIND_TEXT = .16,   // how much of that is left behind the words
         SLOW = .22,          // pace of everything: 1 is brisk, .22 is a slow drift
         SPEED = 1.15,        // strength of the jet next to the eddies, which also sets how long its lines are
         WIDTH = .085,        // half-width of the jet, as a share of the height
@@ -132,7 +132,7 @@
 
   function readColor() { ink = getComputedStyle(canvas).color; if (w) draw(); }
   function size() {
-    const nw = document.documentElement.clientWidth, nh = Math.round(drawer.getBoundingClientRect().bottom + scrollY);
+    const nw = document.documentElement.clientWidth, nh = Math.round(intro.getBoundingClientRect().bottom + scrollY);
     const fresh = nw !== w || nh !== h;
     if (fresh) {
       w = nw; h = nh; nx = Math.ceil(w / CELL) + 2; ny = Math.ceil(h / CELL) + 2;
@@ -149,7 +149,7 @@
       });
       water();
     }
-    const text = [...document.querySelectorAll(".hero h1, .hero .lede, header a")].map((el) => {
+    const text = [...document.querySelectorAll(".intro h1, .intro p, .intro nav a, .intro nav button")].map((el) => {
       const range = document.createRange(); range.selectNodeContents(el); return range.getBoundingClientRect();
     });
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {   // paler behind words, with a soft edge
