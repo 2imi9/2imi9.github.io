@@ -6,7 +6,7 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rad = (a) => a.map((v) => v * Math.PI / 180);
   const canvas = document.createElement("canvas"), tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true;
   const view = { yaw: 0, pitch: 0, zoom: 1, x: 0, y: 0, apart: 0, solid: 1 }, goal = { ...view };      // where it is, and where it is going
-  let stage, parts = [], kept, name, front, hint = HAND, chosen = buttons.find((b) => b.getAttribute("aria-pressed") === "true") ?? buttons[0], idle = true, over = false, seen = false, frame = 0, last = 0, drawn = 0, phase = 0;
+  let stage, work, parts = [], kept, name, front, hint = HAND, chosen = buttons.find((b) => b.getAttribute("aria-pressed") === "true") ?? buttons[0], idle = true, over = false, seen = false, frame = 0, last = 0, drawn = 0, phase = 0;
 
   const spell = (b) => {      // the name in big letters behind the model; each letter knows where it drifts when the satellite is taken apart
     const [first, ...rest] = b.dataset.poster.split(" "); poster.replaceChildren(...[first, rest.join(" ")].map((word, j) => { const row = document.createElement("span"); row.append(...[...word].map((letter, i) => { const l = document.createElement("i"), r = (n) => { const v = Math.sin((i + j * 7) * 12.9 + n * 78.2) * 43758.5; return v - Math.floor(v) - .5; }; l.textContent = letter; l.style.cssText = `--x:${((i - (word.length - 1) / 2) * .13 + r(1) * .1).toFixed(3)};--y:${((j - .5) * .16 + r(2) * .24).toFixed(3)};--r:${(r(3) * 34).toFixed(1)}`; return l; })); return row; }));
@@ -32,13 +32,13 @@
   };
   const place = (e) => { const r = box.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
   const face = (look) => { const [yaw, pitch] = rad(look), full = 2 * Math.PI; goal.yaw = yaw + Math.round((goal.yaw - yaw) / full) * full; goal.pitch = pitch; };      // turn there, the short way round
-  const home = () => { idle = true; phase = 0; kept = undefined; say(); face(front); Object.assign(goal, { zoom: 1, x: 0, y: 0 }); box.classList.remove("close"); wake(); };
-  const put = (which) => { name = which; spell(chosen); ({ parts, turn: front } = stage.show(name)); home(); box.setAttribute("aria-label", `3D model of ${chosen.dataset.alt}. The arrow keys turn it, plus and minus zoom, Enter goes through its parts.`); };
+  const home = () => { idle = true; phase = 0; kept = undefined; tip.hidden = true; say(); face(front); Object.assign(goal, { zoom: 1, x: 0, y: 0 }); box.classList.remove("close"); wake(); };
+  const put = (made) => { name = made.name; spell(chosen); ({ parts, turn: front } = stage.show(made)); home(); box.setAttribute("aria-label", `3D model of ${chosen.dataset.alt}. The arrow keys turn it, plus and minus zoom, Enter goes through its parts.`); };
   async function change(b) {
     if (b === chosen) return stage && home();      // its own button once more: back to the first view
     chosen = b; buttons.forEach((o) => o.setAttribute("aria-pressed", o === b)); still.src = b.dataset.still; still.alt = b.dataset.alt; if (!stage) return spell(b);
-    goal.solid = 0; goal.apart = Math.min(1, +slider.value + .3); wake(); if (!calm.matches) await new Promise((done) => setTimeout(done, 260)); if (b !== chosen) return;      // the last click counts
-    if (name !== b.value) { put(b.value); Object.assign(view, goal, { solid: 0 }); } goal.solid = 1; goal.apart = +slider.value; wake();
+    if (!calm.matches) { goal.solid = 0; goal.apart = Math.min(1, +slider.value + .3); wake(); } const [made] = await Promise.all([work(b.value), calm.matches || new Promise((done) => setTimeout(done, 260))]); if (b !== chosen) return;      // the last click counts
+    if (name !== b.value) { put(made); Object.assign(view, goal, { solid: 0 }); } goal.solid = 1; goal.apart = +slider.value; wake();
   }
   buttons.forEach((b) => b.addEventListener("click", () => change(b)));
 
@@ -82,9 +82,9 @@
   }
 
   async function start() {
-    const rest = () => new Promise((done) => setTimeout(done)); let made;      // built in steps, so that scrolling stays smooth
-    try { const { stage: open } = await import("./satellite/model.js"); await rest(); made = open(canvas, { failIfMajorPerformanceCaveat: true }); } catch (e) { console.warn(e); return; }      // no WebGL, or opened as a file: the still picture stays
-    await rest(); stage = made; put(chosen.value); Object.assign(view, goal); goal.apart = +slider.value; await rest();
+    const rest = () => new Promise((done) => setTimeout(done)); let made, first, b;      // built in steps, so that scrolling stays smooth
+    try { const model = await import("./satellite/model.js"); ({ work } = model); await model.ready; await rest(); made = model.stage(canvas, { failIfMajorPerformanceCaveat: true }); await rest(); do first = await work((b = chosen).value); while (b !== chosen); } catch (e) { console.warn(e); return; }      // no WebGL, or opened as a file: the still picture stays
+    stage = made; put(first); Object.assign(view, goal); goal.apart = +slider.value; await rest();
     canvas.addEventListener("webglcontextlost", () => area.classList.remove("live")); canvas.addEventListener("webglcontextrestored", () => { area.classList.add("live"); wake(); });
     box.append(canvas, tip); box.tabIndex = 0; box.setAttribute("role", "application"); listen(); new ResizeObserver(wake).observe(box); calm.addEventListener("change", wake); cancelAnimationFrame(frame); step(performance.now()); area.classList.add("live");
   }

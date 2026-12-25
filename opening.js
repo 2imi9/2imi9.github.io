@@ -27,7 +27,7 @@
     const { Vector3, BufferGeometry, BufferAttribute, Mesh, MeshStandardMaterial } = T, N = 56, RINGS = 170, SIDES = 10, [nodes, old, goal, bend, fine] = [0, 0, 0, 0, 0].map(() => Array.from({ length: N }, () => new Vector3())), h = new Vector3();
     const at = new Float32Array((RINGS + 1) * SIDES * 3), out = new Float32Array(at.length), index = []; for (let i = 0; i < RINGS; i++) for (let k = 0; k < SIDES; k++) { const a = i * SIDES + k, b = i * SIDES + (k + 1) % SIDES; index.push(a, a + SIDES, b, b, a + SIDES, b + SIDES); }
     const g = new BufferGeometry(); g.setIndex(index); g.setAttribute("position", new BufferAttribute(at, 3)); g.setAttribute("normal", new BufferAttribute(out, 3));
-    const mesh = new Mesh(g, new MeshStandardMaterial({ roughness: .5, emissiveIntensity: .4 })), p = new Vector3(), q = new Vector3(), d = new Vector3(), u = new Vector3(), v = new Vector3(); mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true;
+    const mesh = new Mesh(g, new MeshStandardMaterial({ roughness: .45 })), p = new Vector3(), q = new Vector3(), d = new Vector3(), u = new Vector3(), v = new Vector3(); mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true;
     const point = (s, to) => { const x = clamp(s, 0, 1) * (N - 1), i = Math.min(N - 2, Math.floor(x)), f = x - i, a = fine[Math.max(0, i - 1)], b = fine[i], c = fine[i + 1], e = fine[Math.min(N - 1, i + 2)]; for (const k of ["x", "y", "z"]) to[k] = .5 * (2 * b[k] + (c[k] - a[k]) * f + (2 * a[k] - 5 * b[k] + 4 * c[k] - e[k]) * f * f + (3 * b[k] - a[k] - 3 * c[k] + e[k]) * f * f * f); return to; };
     const way = ({ loop, sag }) => {      // one turn as a springy line makes it of its own accord (an elastica), hung a little: N points, along, across and towards us in parts of the distance between the ends, and the length
       const points = nodes.map((_, n) => { const u = n / (N - 1), s = (u - .5) * (2 / loop + 4); return [u * (1 + 2 * loop) - loop * (Math.tanh(s) + 1), loop / Math.cosh(s) - sag * (1 - (2 * u - 1) ** 4), -.03 * Math.sin(2 * Math.PI * u)]; });
@@ -55,16 +55,16 @@
     };
   }
 
-  async function stage(canvas, build, daylight) {
+  async function stage(canvas, { work, build, daylight }) {
     const { WebGLRenderer, Scene, PerspectiveCamera, DirectionalLight, Group, Vector3, Vector2, Raycaster, NeutralToneMapping, PCFShadowMap } = T, renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, failIfMajorPerformanceCaveat: true });
     renderer.toneMapping = NeutralToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
-    const scene = new Scene(), camera = new PerspectiveCamera(FOV, 1, FAR - 9, FAR + 9), sun = new DirectionalLight("#fff1dc", 3.8), eye = sun.shadow.camera; camera.position.z = FAR; scene.environmentIntensity = .5; scene.add(sun);
+    const scene = new Scene(), camera = new PerspectiveCamera(FOV, 1, FAR - 9, FAR + 9), sun = new DirectionalLight("#fff1dc", 2), eye = sun.shadow.camera; camera.position.z = FAR; scene.add(sun);
     sun.position.set(-7, 11, 9); sun.castShadow = true; sun.shadow.mapSize.setScalar(2048); sun.shadow.radius = 2; sun.shadow.normalBias = .02; eye.near = 1; eye.far = 34; eye.left = -12; eye.right = 12; eye.top = 7; eye.bottom = -7;
     const light = () => { scene.environment = daylight(renderer); for (const { meshes } of crafts ?? []) for (const { material } of meshes) if (material.envMap) material.envMap = scene.environment; }; light(); canvas.addEventListener("webglcontextrestored", light);
     crafts = []; for (const [i, name] of NAMES.entries()) {      // place › hand (turned by a visitor) › lean (its own pose) › body
-      await rest(); const { pieces, meshes, clouds } = build(name, scene.environment), [place, hand, lean, body] = [0, 0, 0, 0].map(() => new Group()), low = new Vector3(99, 99, 99), high = low.clone().negate(); for (const p of clouds[0]) { low.min(p); high.max(p); }
-      const mid = low.add(high).divideScalar(2), reach = Math.max(...clouds[0].map((p) => p.distanceTo(mid))); body.add(...pieces); body.rotation.x = Math.PI / 2; body.position.set(-mid.x, mid.z, -mid.y); lean.rotation.order = "ZXY"; lean.add(body); hand.add(lean); place.add(hand); scene.add(place);
-      crafts.push({ side: i ? 1 : -1, place, hand, lean, body, meshes, reach, cloud: clouds[0], yaw: 0, pitch: 0, spin: 0, free: -99 });
+      await rest(); const { pieces, meshes, rim } = build(await work(name), scene.environment), [place, hand, lean, body] = [0, 0, 0, 0].map(() => new Group()), low = new Vector3(99, 99, 99), high = low.clone().negate(); for (const p of rim) { low.min(p); high.max(p); }
+      const mid = low.add(high).divideScalar(2), reach = Math.max(...rim.map((p) => p.distanceTo(mid))); body.add(...pieces); body.rotation.x = Math.PI / 2; body.position.set(-mid.x, mid.z, -mid.y); lean.rotation.order = "ZXY"; lean.add(body); hand.add(lean); place.add(hand); scene.add(place);
+      crafts.push({ side: i ? 1 : -1, place, hand, lean, body, meshes, reach, rim, yaw: 0, pitch: 0, spin: 0, free: -99 });
     }
     const line = rope(); scene.add(line.mesh); let started, fitted, fresh = true, owed = 0, path, span, ink, fit = 1, shift = 0;
     const ray = new Raycaster(), spot = new Vector2(), tie = new Vector3();
@@ -82,14 +82,14 @@
       for (const c of crafts) if (c !== held) { c.yaw += c.spin * dt; c.spin *= Math.exp(-dt * 2.2); if (t - c.free > 3.5) { const home = Math.round(c.yaw / (2 * Math.PI)) * 2 * Math.PI, f = 1 - Math.exp(-dt * .9); c.yaw += (home - c.yaw) * f; c.pitch -= c.pitch * f; } busy ||= Math.abs(c.spin) > .05; }
       if (started !== look || fitted !== room) {      // from tip to tip the two are as wide as the folders below, less 4% for their swaying, with the same margin on the left and on the right: where there is less room they are smaller and closer together
         fresh ||= started !== look; started = look; fitted = room; let least = .5, most = look === TALL ? 1 : 1.35, tips; shift = 0;
-        for (let i = 0; i < 9; i++) { fit = i ? (least + most) / 2 : most; pose(0, 0); tips = crafts.flatMap(({ body, cloud }) => cloud.map((p) => { tie.copy(p).applyMatrix4(body.matrixWorld); return tie.x * FAR / (FAR - tie.z); })).reduce(([a, b], x) => [Math.min(a, x), Math.max(b, x)], [99, -99]); if (tips[1] - tips[0] > room) most = fit; else { least = fit; if (!i) break; } }
+        for (let i = 0; i < 9; i++) { fit = i ? (least + most) / 2 : most; pose(0, 0); tips = crafts.flatMap(({ body, rim }) => rim.map((p) => { tie.copy(p).applyMatrix4(body.matrixWorld); return tie.x * FAR / (FAR - tie.z); })).reduce(([a, b], x) => [Math.min(a, x), Math.max(b, x)], [99, -99]); if (tips[1] - tips[0] > room) most = fit; else { least = fit; if (!i) break; } }
         shift = -(tips[0] + tips[1]) / 2; const [a, , c] = pose(0, 0); path = line.way(look); span = a.distanceTo(c);
       }
       const s = calm.matches ? 0 : t, at = pose(away, s), roll = .35 * Math.sin(s * .21), firm = (1 - k) ** 3; let now = path, wide = span;
       if (firm) { const gap = tie.subVectors(at[2], at[0]).length(); tie.x -= 2 * away; wide += gap - tie.length(); const part = (1 - .4 * firm) * span / wide; now = line.way({ loop: look.loop * part, sag: look.sag * part }); }      // while they float in, the line is long enough for its loop, which grows; a straight line would have to go through a sharp corner
       if (fresh) { fresh = false; line.start(at, now, wide, roll); for (let i = 0; i < 300; i++) line.swing(at, now, wide, roll, firm); }
       for (owed = calm.matches ? 200 : Math.min(owed + dt * 60, 6); owed >= 1; owed--) line.swing(at, now, wide, roll, firm); line.skin(look.thick, at, firm);      // sixty steps a second on every screen, also on faster ones
-      const color = getComputedStyle(box).color; if (color !== ink) { ink = color; line.mesh.material.color.set(color); line.mesh.material.emissive.set(color); }
+      const color = getComputedStyle(box).color; if (color !== ink) { ink = color; line.mesh.material.color.set(color); }
       renderer.render(scene, camera);
     };
   }
@@ -106,7 +106,7 @@
 
   async function start() {
     const canvas = document.createElement("canvas"); let made;
-    try { const [three, { build, daylight }] = await Promise.all([import("./satellite/three.min.js"), import("./satellite/model.js")]); T = three; await rest(); box.append(canvas); made = await stage(canvas, build, daylight); } catch (e) { console.warn(e); box.remove(); return; }
+    try { const [three, model] = await Promise.all([import("./satellite/three.min.js"), import("./satellite/model.js")]); T = three; await model.ready; await rest(); box.append(canvas); made = await stage(canvas, model); } catch (e) { console.warn(e); box.remove(); return; }
     await rest(); made(0); draw = made; listen(canvas); canvas.addEventListener("webglcontextlost", () => box.classList.remove("live")); canvas.addEventListener("webglcontextrestored", () => { box.classList.add("live"); wake(); });
     new ResizeObserver(() => { if (calm.matches) draw(0); wake(); }).observe(box); calm.addEventListener("change", wake); box.classList.add("live"); wake();
   }

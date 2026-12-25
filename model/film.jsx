@@ -5,7 +5,7 @@ import { AbsoluteFill, Composition, continueRender, delayRender, registerRoot, S
 import { ThreeCanvas } from "@remotion/three";
 import { useFrame } from "@react-three/fiber";
 import { WebGLRenderer, NeutralToneMapping } from "../satellite/three.min.js";
-import { SATELLITES } from "../satellite/model.js";
+import { ready, work } from "../satellite/model.js";
 import { film as open, STEPS, SECONDS, END, sentence } from "./film.js";
 import lesson from "./lesson.json";
 import sheets from "./sheets.webp";
@@ -17,12 +17,12 @@ const picture = (src) => new Promise((done, fail) => { const i = new Image(); i.
 const renderer = (canvas) => new WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });      // the page's own copy of three.js draws, here too
 
 function Shot({ film, t, width, height, dark }) {      // one moment: the same time always gives the same picture
-  useFrame(({ gl }) => { gl.toneMapping = NeutralToneMapping; if (!film.lit) { film.light(gl); film.fleet.forEach((name) => film.join(name, SATELLITES)); film.lit = true; } film.draw(t, { width, height, dpr: gl.getPixelRatio(), dark }); gl.render(film.scene, film.camera); }, 1);
+  useFrame(({ gl }) => { gl.toneMapping = NeutralToneMapping; if (!film.lit) { film.light(gl); film.crew.forEach(film.join); film.lit = true; } film.draw(t, { width, height, dpr: gl.getPixelRatio(), dark }); gl.render(film.scene, film.camera); }, 1);
   return null;
 }
 function Scene({ t, width, height, dark }) {
   const [film, setFilm] = useState(), [wait] = useState(() => delayRender("pictures"));
-  useEffect(() => { Promise.all([sheets, ground, scans, weights].map(picture)).then(([sheets, ground, scans, weights]) => { setFilm(open({ lesson, sheets, ground, scans, weights })); continueRender(wait); }); }, [wait]);
+  useEffect(() => { Promise.all([...[sheets, ground, scans, weights].map(picture), ready]).then(async ([sheets, ground, scans, weights]) => { const film = open({ lesson, sheets, ground, scans, weights }); film.crew = await Promise.all(film.fleet.map(work)); setFilm(film); continueRender(wait); }); }, [wait]);
   return film ? <ThreeCanvas width={width} height={height} gl={renderer}><Shot {...{ film, t, width, height, dark }} /></ThreeCanvas> : null;
 }
 
