@@ -10,7 +10,7 @@ A one-page personal site for GitHub Pages: plain HTML, CSS and a little JavaScri
 
 Visitors can switch between **Color** and **Plain** at the top right; the choice is remembered on their device. New visitors start in Plain; to change that, edit `data-view` on the first lines of `index.html` and the small script in its head. Browsers from before mid-2024 cannot show the color view, so they always get Plain, without the switch. Each view has its own block at the end of `styles.css`. On paper it is always Plain, normally on one sheet.
 
-The stepped edge between two folders is drawn in CSS: `--step` is its height, `--gap` the strip of paper between folders, and `--k` how far along the step sits.
+The stepped edge between two folders is drawn in CSS: `--step` is its height, `--gap` the strip of paper between folders, and `--k` how far along the step sits. The `margin-inline` of `main` is the paper on the left and the right of the folders: it grows with the window, and the satellites at the top follow it.
 
 The ocean current at the top lives in `ocean.js`; its color is set on `#flow` in the color block of `styles.css`. It is illustrative, not real data. To turn it off, remove the `ocean.js` line from `index.html`.
 
@@ -18,9 +18,9 @@ The ocean current at the top lives in `ocean.js`; its color is set on `#flow` in
 
 ## Opening
 
-In the color view two satellites float above the name, joined by one line. They come in from both sides, and the loop of the line grows while they do. Visitors can grab and turn them; left alone, they float back.
+In the color view two satellites float below the introduction, joined by one line. The words stand at the top, as in the plain view, so they do not jump when someone switches. The satellites take what is left of the first screen and keep the same margins on the left and on the right as the folders below. They come in from both sides, and the loop of the line grows while they do. Visitors can grab and turn them; left alone, they float back.
 
-`opening.js` uses the satellites of the folder below. `NAMES` says which two, and `WIDE` and `TALL` say where they float on a wide and on a narrow screen, how high the loop of the line is (`loop`) and how far it hangs (`sag`). In `styles.css`, `--signal` is the color of the line, and the `height` of `.float` that of the whole opening. The line is only a picture: real satellites are not tied together. To drop the opening, delete `<div class="float">` and the `opening.js` line in `index.html`.
+`opening.js` uses the satellites of the folder below. `NAMES` says which two, and `WIDE` and `TALL` say where they float on a wide and on a narrow screen, how high the loop of the line is (`loop`) and how far it hangs (`sag`). In `styles.css`, `--signal` is the color of the line, the `min-height` of `.intro` says how much of the first screen the introduction and the satellites fill together, the `height` of `.float` how high the satellites' picture is on phones, and the `margin-inline` of `main` how much space the folders and the satellites leave on both sides. The line is only a picture: real satellites are not tied together. To drop the opening, delete `<div class="float">` and the `opening.js` line in `index.html`.
 
 ## Sea floor
 

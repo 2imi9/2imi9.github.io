@@ -1,7 +1,7 @@
 // The opening: two satellites float side by side, joined by one line that drifts in a loose loop. Color view only. Grab one and turn it; left alone, it floats back.
 // The satellites are the ones from the folder below (satellite/model.js). Where WebGL cannot run, the opening is left out.
 {
-  const box = document.querySelector(".float"), calm = matchMedia("(prefers-reduced-motion: reduce)"), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), RAD = Math.PI / 180;
+  const box = document.querySelector(".float"), main = document.querySelector("main"), calm = matchMedia("(prefers-reduced-motion: reduce)"), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), RAD = Math.PI / 180;
   const HIGH = 10, FOV = 30, FAR = HIGH / 2 / Math.tan(FOV / 2 * RAD), PIXELS = 4e6;      // the picture is 10 units high where the satellites float; how many pixels to draw at most
   // at: across, up and towards us, from the middle · size: from its middle to its farthest tip, in units · turn: yaw, pitch and roll in degrees · hook: where the line is tied (in metres, in the axes of the drawings), and which way it leaves (a step of length 1, along the way it hangs)
   // loop, sag: how high the loop of the line is and how far it hangs, in parts of the distance between its ends · thick: how thick it is
@@ -64,24 +64,28 @@
     crafts = []; for (const [i, name] of NAMES.entries()) {      // place › hand (turned by a visitor) › lean (its own pose) › body
       await rest(); const { pieces, meshes, clouds } = build(name, scene.environment), [place, hand, lean, body] = [0, 0, 0, 0].map(() => new Group()), low = new Vector3(99, 99, 99), high = low.clone().negate(); for (const p of clouds[0]) { low.min(p); high.max(p); }
       const mid = low.add(high).divideScalar(2), reach = Math.max(...clouds[0].map((p) => p.distanceTo(mid))); body.add(...pieces); body.rotation.x = Math.PI / 2; body.position.set(-mid.x, mid.z, -mid.y); lean.rotation.order = "ZXY"; lean.add(body); hand.add(lean); place.add(hand); scene.add(place);
-      crafts.push({ side: i ? 1 : -1, place, hand, lean, body, meshes, reach, yaw: 0, pitch: 0, spin: 0, free: -99 });
+      crafts.push({ side: i ? 1 : -1, place, hand, lean, body, meshes, reach, cloud: clouds[0], yaw: 0, pitch: 0, spin: 0, free: -99 });
     }
-    const line = rope(); scene.add(line.mesh); let started, fitted, fresh = true, owed = 0, path, span, ink;
+    const line = rope(); scene.add(line.mesh); let started, fitted, fresh = true, owed = 0, path, span, ink, fit = 1, shift = 0;
     const ray = new Raycaster(), spot = new Vector2(), tie = new Vector3();
     const ends = () => crafts.flatMap(({ body, now }) => [0, .22].map((k) => body.localToWorld(new Vector3(...now.hook).addScaledVector(new Vector3(...now.way), k))));
     canvas.at = (x, y) => { ray.setFromCamera(spot.set(x * 2 - 1, 1 - y * 2), camera); let near = 1e9, found; for (const c of crafts) { const [hit] = ray.intersectObjects(c.meshes, false); if (hit && hit.distance < near) { near = hit.distance; found = c; } } return found; };
     return (dt) => {
-      const width = canvas.clientWidth, height = canvas.clientHeight, dpr = Math.min(2, devicePixelRatio, Math.sqrt(PIXELS / width / height)), aspect = width / height, look = aspect < 1.3 ? TALL : WIDE, fit = look === TALL ? 1 : clamp(aspect / 2.2, .74, 1.12), k = calm.matches ? 1 : clamp(t / ENTER, 0, 1), away = (1 - k) ** 3 * (look === TALL ? 7 : 9); busy = false; if (!width) return;
+      const width = canvas.clientWidth, height = canvas.clientHeight, dpr = Math.min(2, devicePixelRatio, Math.sqrt(PIXELS / width / height)), aspect = width / height, look = aspect < 1.3 ? TALL : WIDE, room = .96 * (width - 2 * Math.max(20, main.offsetLeft)) / height * HIGH, k = calm.matches ? 1 : clamp(t / ENTER, 0, 1), away = (1 - k) ** 3 * (look === TALL ? 7 : 9); busy = false; if (!width) return;
       if (renderer.getPixelRatio() !== dpr) renderer.setPixelRatio(dpr); if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) { renderer.setSize(width, height, false); camera.aspect = aspect; camera.updateProjectionMatrix(); }
-      const s = calm.matches ? 0 : t, pose = (away) => { crafts.forEach((c, i) => {
+      const pose = (away, s) => { crafts.forEach((c, i) => {
         const now = c.now = look.crafts[i];
-        c.place.scale.setScalar(now.size * Math.min(1, fit ** .7) / c.reach); c.place.position.set(now.at[0] * fit + c.side * away, now.at[1] + .12 * Math.sin(s * .31 + i * 2), now.at[2]); c.hand.rotation.set(c.pitch, c.yaw, 0);
+        c.place.scale.setScalar(now.size * Math.min(1, fit ** .7) / c.reach); c.place.position.set(now.at[0] * fit + shift + c.side * away, now.at[1] + .12 * Math.sin(s * .31 + i * 2), now.at[2]); c.hand.rotation.set(c.pitch, c.yaw, 0);
         c.lean.rotation.set((now.turn[1] + 4 * Math.sin(s * .23 + i)) * RAD, (now.turn[0] + 9 * Math.sin(s * .17 + i * 3)) * RAD, (now.turn[2] + 3 * Math.sin(s * .13 + i * 2)) * RAD);
         c.hand.position.copy(tie.set(...now.hook).applyEuler(c.body.rotation).add(c.body.position).applyEuler(c.lean.rotation)); c.lean.position.copy(tie).negate();      // a visitor turns it around the point where the line is tied, so the line keeps its loop
       }); scene.updateMatrixWorld(true); return ends(); };
       for (const c of crafts) if (c !== held) { c.yaw += c.spin * dt; c.spin *= Math.exp(-dt * 2.2); if (t - c.free > 3.5) { const home = Math.round(c.yaw / (2 * Math.PI)) * 2 * Math.PI, f = 1 - Math.exp(-dt * .9); c.yaw += (home - c.yaw) * f; c.pitch -= c.pitch * f; } busy ||= Math.abs(c.spin) > .05; }
-      if (started !== look || fitted !== fit) { fresh ||= started !== look; started = look; fitted = fit; const [a, , c] = pose(0); path = line.way(look); span = a.distanceTo(c); }
-      const at = pose(away), roll = .35 * Math.sin(s * .21), firm = (1 - k) ** 3; let now = path, wide = span;
+      if (started !== look || fitted !== room) {      // from tip to tip the two are as wide as the folders below, less 4% for their swaying, with the same margin on the left and on the right: where there is less room they are smaller and closer together
+        fresh ||= started !== look; started = look; fitted = room; let least = .5, most = look === TALL ? 1 : 1.35, tips; shift = 0;
+        for (let i = 0; i < 9; i++) { fit = i ? (least + most) / 2 : most; pose(0, 0); tips = crafts.flatMap(({ body, cloud }) => cloud.map((p) => { tie.copy(p).applyMatrix4(body.matrixWorld); return tie.x * FAR / (FAR - tie.z); })).reduce(([a, b], x) => [Math.min(a, x), Math.max(b, x)], [99, -99]); if (tips[1] - tips[0] > room) most = fit; else { least = fit; if (!i) break; } }
+        shift = -(tips[0] + tips[1]) / 2; const [a, , c] = pose(0, 0); path = line.way(look); span = a.distanceTo(c);
+      }
+      const s = calm.matches ? 0 : t, at = pose(away, s), roll = .35 * Math.sin(s * .21), firm = (1 - k) ** 3; let now = path, wide = span;
       if (firm) { const gap = tie.subVectors(at[2], at[0]).length(); tie.x -= 2 * away; wide += gap - tie.length(); const part = (1 - .4 * firm) * span / wide; now = line.way({ loop: look.loop * part, sag: look.sag * part }); }      // while they float in, the line is long enough for its loop, which grows; a straight line would have to go through a sharp corner
       if (fresh) { fresh = false; line.start(at, now, wide, roll); for (let i = 0; i < 300; i++) line.swing(at, now, wide, roll, firm); }
       for (owed = calm.matches ? 200 : Math.min(owed + dt * 60, 6); owed >= 1; owed--) line.swing(at, now, wide, roll, firm); line.skin(look.thick, at, firm);      // sixty steps a second on every screen, also on faster ones

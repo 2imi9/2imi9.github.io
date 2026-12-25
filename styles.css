@@ -119,18 +119,18 @@ footer { padding-block: 26px; font-size: .875rem; color: var(--muted); }
   --signal: light-dark(#f56a1c, #f0793f); --poster: light-dark(#f5efeb, #9fd0cf);
   #flow { color: light-dark(#2f6f73, #9fd0cf); }
   .intro, footer { padding-inline: max(40px, calc((100% - 1000px) / 2)); }   /* in line with the text inside the folders */
-  /* the opening: two satellites float above the name, joined by one line (opening.js); their picture reaches a little beyond its place */
+  /* the opening: the words stand at the top, as in the plain view, so they do not jump when a visitor switches. Below them two satellites float, joined by one line (opening.js), in what is left of the first screen, down to the edge of the first folder.
+     Their picture reaches beyond its place by --over and --under and fades out before it gets to the words, also where a visitor turns a satellite that high */
   .intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
-  .intro > * { grid-column: 1; position: relative; z-index: 1; } .intro > nav { grid-area: 1 / 1 / auto / -1; } .intro > .float { grid-area: 2 / 1 / auto / -1; } h1 { grid-row: 3; } .tagline { grid-row: 4; } .about { grid-row: 5; } .icons { grid-row: 6; }
-  .intro:has(.float) nav { margin: 0; }
-  .intro nav > * { position: relative; } .intro nav > ::before { content: ""; position: absolute; z-index: -1; inset: -10px -9px 14px; border-radius: 8px; background: var(--paper); box-shadow: 0 0 12px 17px var(--paper); } h1 { text-shadow: 0 0 2px var(--paper), 0 0 3px var(--paper), 0 0 5px var(--paper), 0 0 8px var(--paper), 0 0 12px var(--paper); }   /* a visitor may turn a satellite until it is behind these words: they stay clear */
-  .intro > .float { display: block; z-index: 0; justify-self: center; width: 100vw; height: min(40vw, 56svh); color: var(--signal); touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; }
+  .intro > * { grid-column: 1; position: relative; z-index: 1; } .intro > nav { grid-area: 1 / 1 / auto / -1; margin-bottom: 22px; } h1 { grid-row: 2; } .tagline { grid-row: 3; } .about { grid-row: 4; } .icons { grid-row: 5; }
+  .intro:has(.float) { grid-template-rows: repeat(5, auto) minmax(280px, 1fr); min-height: min(100svh - 34px, 27rem + min(40vw, 45rem)); padding-bottom: 0; }
+  .intro > .float { --over: 82px; --under: 62px; display: block; z-index: 0; grid-area: 6 / 1 / auto / -1; place-self: stretch center; width: 100vw; color: var(--signal); touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; }
   .float.on { cursor: grab; } .float.held { cursor: grabbing; }
-  .float canvas { position: absolute; top: -70px; left: 0; width: 100%; height: calc(100% + 110px); --soft: #0000, #000 24px calc(100% - 24px), #0000; -webkit-mask: linear-gradient(var(--soft)); mask: linear-gradient(var(--soft)); } .float:not(.live) canvas { visibility: hidden; }
-  @media (max-width: 560px) and (orientation: portrait) { .intro > .float { height: min(100vw, 54svh); } }
-  @media (max-width: 350px) { h1 { font-size: min(2.125rem, 11vw) !important; } .intro > .photo { width: 96px !important; } .intro > .float { height: 112vw; } .float canvas { top: -34px; height: calc(100% + 74px); } }
-  .intro > .photo { float: none; grid-area: 3 / 2 / span 4; margin: 6px 0 0 48px; }
-  main { position: relative; isolation: isolate; margin-inline: 20px; padding-top: var(--step); border-radius: 0 var(--round) var(--round); overflow: clip; }
+  .float canvas { position: absolute; top: calc(-1 * var(--over)); left: 0; width: 100%; height: calc(100% + var(--over) + var(--under)); --soft: #0000 calc(var(--over) - 24px), #000 var(--over) calc(100% - 24px), #0000; -webkit-mask: linear-gradient(var(--soft)); mask: linear-gradient(var(--soft)); } .float:not(.live) canvas { visibility: hidden; }
+  @media (max-width: 560px) and (orientation: portrait) { .intro:has(.float) { grid-template-rows: none; min-height: 0; } .intro > .float { --over: 24px; --under: 40px; height: min(112vw, 61svh); } }
+  @media (max-width: 350px) { h1 { font-size: min(2.125rem, 11vw) !important; } .intro > .photo { width: 96px !important; } .intro > .float { height: 112vw; } }
+  .intro > .photo { float: none; grid-area: 2 / 2 / span 4; margin: 6px 0 0 48px; }
+  main { position: relative; isolation: isolate; margin-inline: max(20px, calc((100% - 1000px) * .215)); padding-top: var(--step); border-radius: 0 var(--round) var(--round); overflow: clip; }
   #sea { display: block; position: absolute; inset: 1px 0 0; z-index: -1; container-type: size; background: var(--sea); }
   .floor { --w: max(100cqw, 100cqh * 1500 / 1792); position: absolute; left: max(100cqw - var(--w), var(--w) * -.232); width: var(--w); aspect-ratio: 1500 / 1792; isolation: isolate; color: var(--line); background: var(--sea); }
   /* where a tall page shows only a part of the map, that part begins just west of Boston Harbor */
@@ -182,6 +182,7 @@ footer { padding-block: 26px; font-size: .875rem; color: var(--muted); }
   .live .stage > img { visibility: hidden; }
   #satellites .stage { container-type: size; background: radial-gradient(closest-side, light-dark(#0000, rgb(255 255 255 / .16)), light-dark(#0000, rgb(255 255 255 / .1)) 45%, #0000); }   /* at night a soft light on the sea, or the dark wings would vanish */
   #satellites:not(.live) :is(canvas, .apart) { visibility: hidden; }
+  @media (min-width: 701px) { .map { margin-inline-start: -8.7%; } }   /* the picture itself, not its loose tiles, lines up with the words of the other folders */
   .stops :is(button, .years) { background: radial-gradient(closest-side, var(--sea) 70%, #0000); }   /* no depth line may seem to cross out a name */
   #satellites .stops { margin: 0; padding-top: 28px; }
   #satellites .apart { margin-bottom: 24px; }
@@ -225,7 +226,7 @@ footer { padding-block: 26px; font-size: .875rem; color: var(--muted); }
 @media (max-width: 560px) {
   :root[data-view=color] {
     --step: 27px; --k: .56;
-    .intro > .photo { width: 112px; margin: 4px 0 0 20px; grid-area: 3 / 2 / span 2; } h1 { font-size: min(2.875rem, 15vw); } .tagline { font-size: 1.25rem; } .intro > :is(.about, .icons) { grid-column: 1 / -1; }
+    .intro > .photo { width: 112px; margin: 4px 0 0 20px; grid-area: 2 / 2 / span 2; } h1 { font-size: min(2.875rem, 15vw); } .tagline { font-size: 1.25rem; } .intro > :is(.about, .icons) { grid-column: 1 / -1; }
     .intro, footer { padding-inline: 22px; }
     main { margin-inline: 8px; }
     section { padding-inline: 14px; }
