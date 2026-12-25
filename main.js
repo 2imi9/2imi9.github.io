@@ -1,7 +1,7 @@
 // Edit these to make the page yours.
 const CONFIG = {
   githubUser: "2imi9",  // your GitHub username: loads your public repos into the Projects list
-  featured: ["olmoearth_inferenceX", "LocalPilot", "OlmoEarth-Agent", "kelpcheck", "nano-LMcache"], // in order; [] = most-starred
+  featured: ["olmoearth_inferenceX", "OlmoEarth-Agent", "kelpcheck"], // in order; [] = most-starred
   max: 6,               // how many projects to show
   email: "zimingqi26@gmail.com",
 };
@@ -29,9 +29,11 @@ const CONFIG = {
         }
         repos = repos.slice(0, CONFIG.max);
         if (!repos.length) return;
-        document.getElementById("repos").innerHTML = repos.map((r) => `
+        const box = document.getElementById("repos"), kelp = box.querySelector(".kelp");
+        box.innerHTML = repos.map((r) => `
           <li><a href="${esc(r.html_url)}">${esc(r.name)}</a>${r.stargazers_count ? `<span class="stars">★ ${esc(r.stargazers_count)}</span>` : ""}
             <p>${esc(r.description || "No description yet.")}</p></li>`).join("");
+        if (kelp) box.querySelector('[href$="/kelpcheck"]')?.before(kelp);      // the kelp stays with its project
       })
       .catch(() => { /* keep the list already in the page */ });
   }
@@ -44,7 +46,7 @@ const CONFIG = {
   const canvas = map.insertBefore(document.createElement("canvas"), svg), g = canvas.getContext("2d");
   const SIZE = canvas.width = canvas.height = 1200, TILE = 64, START = 32, N = 18, TIME = 2600, GROW = 420;
   const name = svg.querySelector(".place"), at = svg.querySelector(".tag .tiny"), images = {};
-  let now = buttons.length - 1, run = 0, touched = false, drawn = false;
+  let now = buttons.length - 1, want = now, run = 0, touched = false, drawn = false;
 
   const load = (i) => images[i] ??= new Promise((ok, no) => {
     const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = buttons[i].dataset.map;
@@ -56,10 +58,10 @@ const CONFIG = {
   };
 
   async function show(i, animate = !calm.matches) {
-    if (i === now) return;
-    const mine = ++run, from = now;
-    let im, old; try { [im, old] = await Promise.all([load(i), load(from)]); } catch { return; }
-    if (mine !== run) return;
+    if (i === want) return;
+    want = i; const mine = ++run, from = now;
+    let im, old; try { [im, old] = await Promise.all([load(i), load(from)]); } catch { if (mine === run) want = now; return; }
+    if (mine !== run || i === now) return;      // another city was chosen meanwhile, or this one is already there
     if (!drawn) { g.drawImage(old, 0, 0); drawn = true; base.style.visibility = "hidden"; }
     now = i; label(i); paint(); tip.hidden = true;
     if (!animate) { g.clearRect(0, 0, SIZE, SIZE); g.drawImage(im, 0, 0); return; }
@@ -125,7 +127,7 @@ const CONFIG = {
     b.addEventListener("pointerenter", () => pick(n)); b.addEventListener("focus", () => pick(n)); b.addEventListener("click", () => pick(n));
     b.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") pick(-1); }); b.addEventListener("blur", () => pick(-1));
   });
-  document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".swatches")) pick(-1); });
+  document.addEventListener("pointerdown", (e) => { if (e.target.closest(".swatches")) return; pick(-1); if (!map.contains(e.target)) { over = false; tip.hidden = true; tell(-1); } });      // a tap anywhere else puts the label away
   const point = async (e) => {
     over = true;
     const r = map.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
@@ -143,9 +145,9 @@ const CONFIG = {
   // The first time the map comes into view, play the moves in order, ending on the current home. A click takes over.
   if (buttons.length > 1 && !calm.matches) {
     let ready;
-    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); if (!touched) ready = show(0, false); } }, { rootMargin: "500px" });
-    const seen = new IntersectionObserver(async ([e]) => {
-      if (!e.isIntersecting) return;
+    const near = new IntersectionObserver((notes) => { if (notes.at(-1).isIntersecting) { near.disconnect(); if (!touched) ready = show(0, false); } }, { rootMargin: "500px" });
+    const seen = new IntersectionObserver(async (notes) => {
+      if (!notes.at(-1).isIntersecting) return;
       seen.disconnect(); await ready;
       for (let i = 1; i < buttons.length; i++) {
         await new Promise((r) => setTimeout(r, 1400));
@@ -167,4 +169,8 @@ const CONFIG = {
   };
   buttons.forEach((b) => b.addEventListener("click", () => { set(b.dataset.set); try { localStorage.setItem("view", b.dataset.set); } catch { /* private window */ } }));
   set(root.dataset.view);
+  // On paper the page is always plain; afterwards the screen is as before.
+  let before;
+  addEventListener("beforeprint", () => { before ??= [root.dataset.view, scrollY, document.activeElement]; set("plain"); });
+  addEventListener("afterprint", () => { if (!before) return; const [view, top, place] = before; before = undefined; set(view); place?.focus({ preventScroll: true }); scrollTo({ top, behavior: "instant" }); });
 }

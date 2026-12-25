@@ -21,7 +21,7 @@
 
   const ctx = canvas.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)");
   const rand = (a, b) => a + Math.random() * (b - a), clamp = (x) => x < 0 ? 0 : x > 1 ? 1 : x;
-  let w = 0, h = 0, nx = 0, ny = 0, u, v, psi, mask, waves = [], specks = [], eddies = [], ink = "", raf = 0, then = 0, clock = 0, filled = 0, seen = true;
+  let w = 0, h = 0, nx = 0, ny = 0, u, v, psi, mask, waves = [], specks = [], eddies = [], ink = "", raf = 0, then = 0, clock = 0, filled = 0, fresh = 2, seen = true;
 
   // the jet's middle line; its bends travel slowly
   function jet(x) {
@@ -79,7 +79,7 @@
   function step(k) {                                            // k is how much time passes; 1 is a sixtieth of a second at full pace
     clock += k;
     for (const e of eddies) { e.age += k; e.x -= .1 * k; e.tilt += e.spin * k; }   // eddies drift slowly west, as real ones do
-    if (clock - filled >= 2) {
+    if (clock - filled >= fresh) {
       filled = clock;
       eddies = eddies.filter((e) => e.age < e.life);
       if (eddies.length < w * h / 76000 * EDDIES) addEddy();
@@ -121,7 +121,7 @@
   }
 
   function frame(now) {
-    if (now - then > 30) {                                      // 30 pictures a second is plenty for a slow drift, and easy on batteries
+    if (now - then > 38) {                                      // 20 to 24 pictures a second are plenty for a slow drift, and easy on batteries
       step(Math.min((now - then) / TICK, 4) * SLOW); draw(); then = now;
     }
     raf = seen && !still.matches ? requestAnimationFrame(frame) : 0;
@@ -133,8 +133,8 @@
   function readColor() { ink = getComputedStyle(canvas).color; if (w) draw(); }
   function size() {
     const nw = document.documentElement.clientWidth, nh = Math.round(intro.getBoundingClientRect().bottom + scrollY);
-    const fresh = nw !== w || nh !== h;
-    if (fresh) {
+    const other = nw !== w || nh !== h;
+    if (other) {
       w = nw; h = nh; nx = Math.ceil(w / CELL) + 2; ny = Math.ceil(h / CELL) + 2;
       [u, v, psi, mask] = [0, 0, 0, 0].map(() => new Float32Array(nx * ny));
       const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -160,14 +160,26 @@
       }
       mask[j * nx + i] = BEHIND_TEXT + (1 - BEHIND_TEXT) * away * away * (3 - 2 * away);
     }
-    if (fresh) { for (let i = 0; i < TAIL * 1.5; i++) step(1); draw(); start(); }   // begin with the water already moving
+    if (!other) return;
+    const began = performance.now();
+    fresh = 8; for (let i = 0; i < TAIL * .75; i++) step(2); fresh = 2;   // begin with the water already moving; until then a coarser flow is enough
+    const slow = (performance.now() - began) / 200;             // a slow computer draws fewer lines
+    if (slow > 1) specks.length = Math.round(Math.max(specks.length / slow, Math.min(specks.length, 3000)));
+    draw(); start();
   }
 
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", readColor);
   new MutationObserver(readColor).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  readColor(); size();
-  new ResizeObserver(size).observe(document.body);
-  document.fonts?.ready.then(size);
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; start(); }).observe(canvas);
+  let wait, hidden = true;
+  const fit = () => {                                           // nothing to do in Plain; while a window is being resized, wait until it rests
+    clearTimeout(wait);
+    if (getComputedStyle(canvas).display === "none") hidden = true;
+    else if (hidden) { hidden = false; size(); }
+    else wait = setTimeout(size, 150);
+  };
+  readColor(); fit();
+  new ResizeObserver(fit).observe(document.body);
+  document.fonts?.ready.then(fit);
+  new IntersectionObserver((notes) => { seen = notes.at(-1).isIntersecting; start(); }).observe(canvas);
   still.addEventListener("change", start);
 })();

@@ -1,21 +1,25 @@
 // Satellites: a 3D model to turn, look into and take apart. Color view only. three.js loads when the folder comes near; where it cannot run, the still picture stays.
 {
-  const area = document.getElementById("satellites"), box = area.querySelector(".stage"), still = box.querySelector("img"), line = area.querySelector(".meaning"), slider = area.querySelector("input");
+  const area = document.getElementById("satellites"), box = area.querySelector(".stage"), still = box.querySelector("img"), line = area.querySelector(".meaning"), poster = area.querySelector(".poster"), slider = area.querySelector("input");
   const buttons = [...area.querySelectorAll(".stops button")], calm = matchMedia("(prefers-reduced-motion: reduce)"), HAND = "Drag to turn. Point at or tap a part to see what it does.", KEYS = "Arrow keys turn it, + and − zoom, Enter goes through the parts.";
-  const TURN = 80, DIP = 44, SOFT = .13;      // when nobody touches it: seconds for one slow turn, and how many degrees it dips to show its underside; how softly it follows a hand
+  const TURN = 80, DIP = 44, SOFT = .13;      // when nobody touches it: seconds for one slow turn, and how many degrees it tips meanwhile to show its other side (down, or up if it starts seen from below); how softly it follows a hand
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rad = (a) => a.map((v) => v * Math.PI / 180);
   const canvas = document.createElement("canvas"), tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true;
   const view = { yaw: 0, pitch: 0, zoom: 1, x: 0, y: 0, apart: 0, solid: 1 }, goal = { ...view };      // where it is, and where it is going
-  let stage, parts = [], kept, name, front, hint = HAND, chosen = buttons.find((b) => b.getAttribute("aria-pressed") === "true"), idle = true, over = false, seen = false, frame = 0, last = 0, drawn = 0, phase = 0;
+  let stage, parts = [], kept, name, front, hint = HAND, chosen = buttons.find((b) => b.getAttribute("aria-pressed") === "true") ?? buttons[0], idle = true, over = false, seen = false, frame = 0, last = 0, drawn = 0, phase = 0;
 
+  const spell = (b) => {      // the name in big letters behind the model; each letter knows where it drifts when the satellite is taken apart
+    const [first, ...rest] = b.dataset.poster.split(" "); poster.replaceChildren(...[first, rest.join(" ")].map((word, j) => { const row = document.createElement("span"); row.append(...[...word].map((letter, i) => { const l = document.createElement("i"), r = (n) => { const v = Math.sin((i + j * 7) * 12.9 + n * 78.2) * 43758.5; return v - Math.floor(v) - .5; }; l.textContent = letter; l.style.cssText = `--x:${((i - (word.length - 1) / 2) * .13 + r(1) * .1).toFixed(3)};--y:${((j - .5) * .16 + r(2) * .24).toFixed(3)};--r:${(r(3) * 34).toFixed(1)}`; return l; })); return row; }));
+  };
+  spell(chosen);
   const say = (part) => { line.textContent = part ? `${part.name}: ${part.does}.` : hint; };
   const wake = () => { if (stage && seen && !frame) { last = 0; frame = requestAnimationFrame(step); } };
   function step(now) {
     const dt = last ? Math.min(.1, (now - last) / 1000) : 1 / 60, k = calm.matches ? 1 : 1 - Math.exp(-dt / SOFT), drift = idle && !over && !calm.matches; last = now; let moving = false;
     for (const key in view) { const gap = goal[key] - view[key]; if (Math.abs(gap) > 4e-4) { view[key] += gap * k; moving = true; } else view[key] = goal[key]; }
     for (const p of parts) { const to = kept && p !== kept ? 1 : 0, gap = to - (p.fade ??= 0); if (Math.abs(gap) > .004) { p.fade += gap * k; moving = true; } else p.fade = to; }
-    if (drift) { const a = dt * 2 * Math.PI / TURN, dip = (v) => DIP * Math.PI / 360 * (1 - Math.cos(v)), b = dip(phase) - dip(phase += a * 1.5); for (const v of [goal, view]) { v.yaw += a; v.pitch += b; } }
-    if (moving || !drift || now - drawn > 30) { drawn = now; stage.draw({ width: box.clientWidth, height: box.clientHeight, dpr: Math.min(2, devicePixelRatio), ...view }); }      // the slow turn alone needs only 30 pictures a second
+    if (drift) { const a = dt * 2 * Math.PI / TURN, dip = (v) => DIP * Math.PI / 360 * (1 - Math.cos(v)), b = (dip(phase) - dip(phase += a * 1.5)) * (front[1] < 0 ? -1 : 1); for (const v of [goal, view]) { v.yaw += a; v.pitch += b; } }
+    if (moving || !drift || now - drawn > 30) { drawn = now; poster.style.setProperty("--apart", view.apart); poster.style.opacity = view.solid; stage.draw({ width: box.clientWidth, height: box.clientHeight, dpr: Math.min(2, devicePixelRatio), ...view }); }      // the slow turn alone needs only 30 pictures a second
     frame = (moving || drift) && seen ? requestAnimationFrame(step) : 0;
   }
 
@@ -29,10 +33,10 @@
   const place = (e) => { const r = box.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
   const face = (look) => { const [yaw, pitch] = rad(look), full = 2 * Math.PI; goal.yaw = yaw + Math.round((goal.yaw - yaw) / full) * full; goal.pitch = pitch; };      // turn there, the short way round
   const home = () => { idle = true; phase = 0; kept = undefined; say(); face(front); Object.assign(goal, { zoom: 1, x: 0, y: 0 }); box.classList.remove("close"); wake(); };
-  const put = (which) => { name = which; ({ parts, turn: front } = stage.show(name)); home(); box.setAttribute("aria-label", `3D model of ${chosen.dataset.alt}. The arrow keys turn it, plus and minus zoom, Enter goes through its parts.`); };
+  const put = (which) => { name = which; spell(chosen); ({ parts, turn: front } = stage.show(name)); home(); box.setAttribute("aria-label", `3D model of ${chosen.dataset.alt}. The arrow keys turn it, plus and minus zoom, Enter goes through its parts.`); };
   async function change(b) {
     if (b === chosen) return stage && home();      // its own button once more: back to the first view
-    chosen = b; buttons.forEach((o) => o.setAttribute("aria-pressed", o === b)); still.src = b.dataset.still; still.alt = b.dataset.alt; if (!stage) return;
+    chosen = b; buttons.forEach((o) => o.setAttribute("aria-pressed", o === b)); still.src = b.dataset.still; still.alt = b.dataset.alt; if (!stage) return spell(b);
     goal.solid = 0; goal.apart = Math.min(1, +slider.value + .3); wake(); if (!calm.matches) await new Promise((done) => setTimeout(done, 260)); if (b !== chosen) return;      // the last click counts
     if (name !== b.value) { put(b.value); Object.assign(view, goal, { solid: 0 }); } goal.solid = 1; goal.apart = +slider.value; wake();
   }
@@ -84,6 +88,6 @@
     canvas.addEventListener("webglcontextlost", () => area.classList.remove("live")); canvas.addEventListener("webglcontextrestored", () => { area.classList.add("live"); wake(); });
     box.append(canvas, tip); box.tabIndex = 0; box.setAttribute("role", "application"); listen(); new ResizeObserver(wake).observe(box); calm.addEventListener("change", wake); cancelAnimationFrame(frame); step(performance.now()); area.classList.add("live");
   }
-  const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); start(); } }, { rootMargin: "900px" }); near.observe(box);
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(box);
+  const near = new IntersectionObserver((notes) => { if (notes.at(-1).isIntersecting) { near.disconnect(); start(); } }, { rootMargin: "900px" }); near.observe(box);
+  new IntersectionObserver((notes) => { seen = notes.at(-1).isIntersecting; wake(); }).observe(box);
 }

@@ -1,4 +1,4 @@
-/* One page, two looks. Plain (the default) is one quiet column. Color puts each section in its own folder: kelp, sand, sage, sand again for the satellites, mist, charcoal.
+/* One page, two looks. Plain (the default) is one quiet column. Color lays all sections out on one map of the sea floor.
    The shared basics come first; each look has its own block at the end. */
 
 :root {
@@ -13,7 +13,7 @@
 :root[data-theme=dark] { color-scheme: dark; }
 
 * { box-sizing: border-box; min-width: 0; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.6 var(--sans); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.125rem/1.6 var(--sans); overflow-x: clip; -webkit-font-smoothing: antialiased; }
 html { scroll-behavior: smooth; }
 .band { padding-inline: max(20px, calc((100% - 1000px) / 2)); }
 h1, h2 { font-weight: 500; margin: 0; }
@@ -27,7 +27,7 @@ a:hover { text-decoration-thickness: 2px; }
   -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
 
 .intro { padding-top: 28px; padding-bottom: clamp(48px, 9vh, 88px); display: flow-root; }
-nav { display: flex; flex-wrap: wrap; gap: 0 28px; margin-bottom: clamp(40px, 9vh, 92px); font-size: 16px; }
+nav { display: flex; flex-wrap: wrap; gap: 0 28px; margin-bottom: clamp(40px, 9vh, 92px); font-size: 1rem; }
 nav a { color: inherit; text-decoration: none; padding-block: 10px; }
 nav a:hover { text-decoration: underline; }
 .view { margin-left: auto; display: flex; align-items: center; gap: 2px; }
@@ -35,8 +35,8 @@ nav a:hover { text-decoration: underline; }
 .view button:hover { color: var(--ink); }
 .view button[aria-pressed="true"] { color: var(--ink); background: light-dark(rgb(54 54 54 / .1), rgb(255 255 255 / .14)); }
 .photo { float: right; width: clamp(180px, 24vw, 248px); height: auto; border: 10px solid light-dark(rgb(255 255 255 / .6), rgb(255 255 255 / .2)); border-radius: 20px; box-shadow: 0 2px 18px rgb(37 35 35 / .1); margin: 8px 0 20px 48px; }
-h1 { font-size: clamp(46px, 8vw, 80px); line-height: 1.02; letter-spacing: -.03em; }
-.tagline { font-size: clamp(22px, 3.2vw, 30px); line-height: 1.3; margin: 12px 0 22px; }
+h1 { font-size: clamp(2.875rem, 8vw, 5rem); line-height: 1.02; letter-spacing: -.03em; }
+.tagline { font-size: clamp(1.375rem, 3.2vw, 1.875rem); line-height: 1.3; margin: 12px 0 22px; text-wrap: balance; } .tagline span { white-space: nowrap; }   /* lines of even length, and no break inside open-source */
 .about { max-width: 34em; }
 .icons { display: flex; gap: 4px; margin-top: 18px; }
 .icons a { display: grid; place-items: center; width: 44px; height: 44px; color: inherit; }   /* finger-sized targets around 28px icons */
@@ -45,17 +45,17 @@ h1 { font-size: clamp(46px, 8vw, 80px); line-height: 1.02; letter-spacing: -.03e
 .icons svg { width: 28px; height: 28px; fill: currentColor; }
 
 section a { color: inherit; }
-h2 { font-size: clamp(28px, 3.6vw, 38px); line-height: 1.1; letter-spacing: -.02em; margin-bottom: 22px; }
+h2 { font-size: clamp(1.75rem, 3.6vw, 2.375rem); line-height: 1.1; letter-spacing: -.02em; margin-bottom: 22px; }
 ul { margin: 0; padding: 0; list-style: none; }
-.shape, #kelp, #satellites { display: none; }
+#sea, .kelp, .float, #satellites, #model { display: none; }
 .jobs b { font-weight: 500; }
 .jobs a { white-space: nowrap; }
 
-.projects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.projects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } @media (min-width: 901px) { .projects:has(.kelp) { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); } }   /* two columns only beside the kelp's card */
 .projects li { background: var(--paper); border-radius: 12px; padding: 20px 22px 22px; }
-.projects a { font-weight: 500; font-size: 20px; color: var(--green); overflow-wrap: anywhere; }
-.projects p { font-size: 16px; line-height: 1.5; margin-top: 6px; }
-.stars { margin-left: 12px; font-size: 14px; color: var(--muted); white-space: nowrap; }
+.projects a { font-weight: 500; font-size: 1.25rem; color: var(--green); overflow-wrap: anywhere; }
+.projects p { font-size: 1rem; line-height: 1.5; margin-top: 6px; }
+.stars { margin-left: 12px; font-size: .875rem; color: var(--muted); white-space: nowrap; }
 .more { margin-top: 22px; }
 
 /* Places: the collage is an image; its measuring lines and labels are drawn over it so they stay sharp */
@@ -77,22 +77,22 @@ figure { margin: 0; display: grid; grid-template-columns: minmax(0, 440px) minma
 .stops li::before { content: ""; position: absolute; left: 2px; top: 17px; width: 12px; height: 12px; border: 2px solid currentColor; border-radius: 50%; box-sizing: border-box; }
 .stops li:not(:last-child)::after { content: ""; position: absolute; left: 7px; top: 29px; bottom: -17px; border-left: 2px solid currentColor; }
 .stops li:has([aria-pressed="true"])::before { background: currentColor; }
-.stops button { font: inherit; font-size: 20px; color: inherit; background: none; border: 0; padding: 0; min-height: 46px; text-align: left; cursor: pointer; }
+.stops button { font: inherit; font-size: 1.25rem; color: inherit; background: none; border: 0; padding: 0; min-height: 46px; text-align: left; cursor: pointer; }
 .stops button:hover { text-decoration: underline; }
 .stops button[aria-pressed="true"] { font-weight: 600; }
-.years { margin-left: 10px; font-size: 16px; }
+.years { margin-left: 10px; font-size: 1rem; }
 figcaption p { max-width: 30em; }
 .swatches { display: flex; margin: 22px 0 0; }
 .swatches button { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 0; cursor: pointer; }
 .swatches button.on { outline: 3px solid var(--ink); outline-offset: -1px; z-index: 1; position: relative; }
 .meaning { margin: 10px 0 18px; min-height: 1.6em; }
 .tip { position: absolute; z-index: 1; padding: 4px 10px; background: #252323; color: #f5efeb; font-size: 14px; line-height: 1.4; white-space: nowrap; pointer-events: none; transform: translate(-50%, calc(-100% - 12px)); }
-.credit { font-size: 14px; line-height: 1.5; }
+.credit { font-size: .875rem; line-height: 1.5; }
 
 .ask { margin-bottom: 4px; }
-.address { font-size: clamp(20px, 2.6vw, 26px); overflow-wrap: anywhere; }
+.address { font-size: clamp(1.25rem, 2.6vw, 1.625rem); overflow-wrap: anywhere; }
 .address a { display: inline-block; padding-block: 6px; }
-footer { padding-block: 26px; font-size: 14px; color: var(--muted); }
+footer { padding-block: 26px; font-size: .875rem; color: var(--muted); }
 .source { float: right; }
 
 @media (max-width: 900px) {
@@ -104,134 +104,186 @@ footer { padding-block: 26px; font-size: 14px; color: var(--muted); }
   .map { max-width: 440px; }
 }
 @media (max-width: 560px) {
-  body { font-size: 17px; }
+  body { font-size: 1.0625rem; }
   .projects { grid-template-columns: minmax(0, 1fr); }
   nav { gap: 0 22px; margin-bottom: 32px; }
   .photo { float: none; display: block; width: 140px; border-width: 7px; border-radius: 16px; margin: 0 0 22px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-/* Color view: every section is a folder on paper. Where two colors meet, the edge steps up like a file tab,
-   with a strip of paper between them. The cut-out shapes come from maps/shapes.py and use the same step. */
+/* Color view: one sea color. All folders are pieces of one map, the real sea floor off Boston: `sea/` holds its light, shadow and depth lines, sea.js lays it out.
+   Between two folders runs a strip of paper that steps up like a file tab. */
 :root[data-view=color] {
-  --step: 36px; --slope: calc(var(--step) * 5 / 3); --gap: 14px; --round: 22px; --k: .62;   /* --k: how far along the edge the step sits */
-  --sand: light-dark(#cebeb5, #57483f); --sage: light-dark(#c9d7c9, #3b4d43); --mist: light-dark(#c9d6d8, #34464e); --char: light-dark(#363636, #4b5257);
-  --rise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 36' preserveAspectRatio='none'%3E%3Cpath d='M0 36Q12 36 20.5 27.5L39.5 8.5Q48 0 60 0V36Z'/%3E%3C/svg%3E");
-  --fall: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 36' preserveAspectRatio='none'%3E%3Cpath d='M0 0H60Q48 0 39.5 8.5L20.5 27.5Q12 36 0 36Z'/%3E%3C/svg%3E");
-  --block: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='22'/%3E%3C/svg%3E");
-  .sand { background: var(--sand); } .sage { background: var(--sage); } .mist { background: var(--mist); } .char { background: var(--char); }
+  --step: 36px; --k: .62; --gap: calc(var(--step) * 7 / 18); --round: calc(var(--step) * 11 / 18); --slope: calc(var(--step) * 65.74 / 36);   /* --k: how far along the edge the step sits */
+  --sea: light-dark(#b7d0cd, #1f4147); --line: light-dark(#1d4a50, #9fd0cf); --green: light-dark(#1d565b, #9fd0cf);
+  --signal: light-dark(#f56a1c, #f0793f); --poster: light-dark(#f5efeb, #9fd0cf);
+  #flow { color: light-dark(#2f6f73, #9fd0cf); }
   .intro, footer { padding-inline: max(40px, calc((100% - 1000px) / 2)); }   /* in line with the text inside the folders */
-  main { padding-inline: 20px; }
-  section { position: relative; margin-top: calc(var(--step) + var(--gap)); scroll-margin-top: calc(var(--step) + var(--gap)); padding-block: clamp(40px, 5.5vw, 64px); }
-  section::before, section:not(:last-child)::after { content: ""; position: absolute; left: 0; right: 0; height: calc(var(--step) + 1px); background: inherit; pointer-events: none; -webkit-mask: var(--edge); mask: var(--edge); }
-  section::before { bottom: calc(100% - 1px); border-top-right-radius: var(--round); transform: scaleX(var(--top));
-    --edge: var(--rise) calc(var(--k) * 100% + var(--gap) * .41) 0 / var(--slope) 100% no-repeat, linear-gradient(#000 0 0) calc(100% + 2px) 0 / calc((1 - var(--k)) * (100% - var(--slope)) - var(--gap) * .41 + 3px) 100% no-repeat; }
-  section:not(:last-child)::after { top: calc(100% - 1px); border-bottom-left-radius: var(--round); transform: scaleX(var(--bottom));
-    --edge: var(--fall) calc(var(--k) * 100%) 0 / var(--slope) 100% no-repeat, linear-gradient(#000 0 0) -2px 0 / calc(var(--k) * (100% - var(--slope)) + 3px) 100% no-repeat; }
-  /* the first folder is a live picture, cut to the same shape: two steps, their flat parts, and the block between them */
-  #kelp { display: block; height: clamp(230px, 32vw, 380px); padding-block: 0; }
-  #kelp::before, #kelp::after { content: none; }
-  /* opacity: how much of the kelp's full color is shown; the page shows through the rest */
-  .kelp { opacity: .8; position: absolute; inset: calc(var(--step) * -1) 0; border-radius: 0 var(--round) 0 var(--round);
-    --cut: var(--rise) calc(var(--k) * 100% + var(--gap) * .41) 0 / var(--slope) calc(var(--step) + 1px) no-repeat,
-      linear-gradient(#000 0 0) calc(100% + 2px) 0 / calc((1 - var(--k)) * (100% - var(--slope)) - var(--gap) * .41 + 3px) calc(var(--step) + var(--round)) no-repeat,
-      var(--block) 0 50% / 100% calc(100% - 2 * var(--step)) no-repeat,
-      var(--fall) calc(var(--k) * 100%) 100% / var(--slope) calc(var(--step) + 1px) no-repeat,
-      linear-gradient(#000 0 0) -2px 100% / calc(var(--k) * (100% - var(--slope)) + 3px) calc(var(--step) + var(--round)) no-repeat;
-    -webkit-mask: var(--cut); mask: var(--cut); }
-  .kelp:empty, .kelp img { background: #0d3f40; }   /* until the picture is there */
-  .kelp > * { display: block; width: 100%; height: 100%; object-fit: cover; }
-  /* the step rises to the right (1) or to the left (-1), in turn */
-  section:nth-child(even) { --top: 1; --bottom: -1; border-radius: var(--round) 0 0 var(--round); }
-  section:nth-child(odd) { --top: -1; --bottom: 1; border-radius: 0 var(--round) var(--round) 0; }
-  section:last-child { border-bottom-left-radius: var(--round); border-bottom-right-radius: var(--round); }
-  #contact { color: #f3ebe8; }
-  #contact :focus-visible { outline-color: currentColor; }
+  /* the opening: two satellites float above the name, joined by one line (opening.js); their picture reaches a little beyond its place */
+  .intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+  .intro > * { grid-column: 1; position: relative; z-index: 1; } .intro > nav { grid-area: 1 / 1 / auto / -1; } .intro > .float { grid-area: 2 / 1 / auto / -1; } h1 { grid-row: 3; } .tagline { grid-row: 4; } .about { grid-row: 5; } .icons { grid-row: 6; }
+  .intro:has(.float) nav { margin: 0; }
+  .intro nav > * { position: relative; } .intro nav > ::before { content: ""; position: absolute; z-index: -1; inset: -10px -9px 14px; border-radius: 8px; background: var(--paper); box-shadow: 0 0 12px 17px var(--paper); } h1 { text-shadow: 0 0 2px var(--paper), 0 0 3px var(--paper), 0 0 5px var(--paper), 0 0 8px var(--paper), 0 0 12px var(--paper); }   /* a visitor may turn a satellite until it is behind these words: they stay clear */
+  .intro > .float { display: block; z-index: 0; justify-self: center; width: 100vw; height: min(40vw, 56svh); color: var(--signal); touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; }
+  .float.on { cursor: grab; } .float.held { cursor: grabbing; }
+  .float canvas { position: absolute; top: -70px; left: 0; width: 100%; height: calc(100% + 110px); --soft: #0000, #000 24px calc(100% - 24px), #0000; -webkit-mask: linear-gradient(var(--soft)); mask: linear-gradient(var(--soft)); } .float:not(.live) canvas { visibility: hidden; }
+  @media (max-width: 560px) and (orientation: portrait) { .intro > .float { height: min(100vw, 54svh); } }
+  @media (max-width: 350px) { h1 { font-size: min(2.125rem, 11vw) !important; } .intro > .photo { width: 96px !important; } .intro > .float { height: 112vw; } .float canvas { top: -34px; height: calc(100% + 74px); } }
+  .intro > .photo { float: none; grid-area: 3 / 2 / span 4; margin: 6px 0 0 48px; }
+  main { position: relative; isolation: isolate; margin-inline: 20px; padding-top: var(--step); border-radius: 0 var(--round) var(--round); overflow: clip; }
+  #sea { display: block; position: absolute; inset: 1px 0 0; z-index: -1; container-type: size; background: var(--sea); }
+  .floor { --w: max(100cqw, 100cqh * 1500 / 1792); position: absolute; left: max(100cqw - var(--w), var(--w) * -.232); width: var(--w); aspect-ratio: 1500 / 1792; isolation: isolate; color: var(--line); background: var(--sea); }
+  /* where a tall page shows only a part of the map, that part begins just west of Boston Harbor */
+  .floor::before { content: ""; position: absolute; inset: 0; background: url(sea/relief.webp) 0 0 / 100% 100%; mix-blend-mode: soft-light; opacity: .8; }
+  .floor::after { content: ""; position: absolute; inset: 0; background: light-dark(#0000, rgb(31 65 71 / .34)); }      /* the relief comes out stronger on dark: calm it */
+  .floor svg { position: relative; z-index: 1; display: block; width: 100%; height: 100%; }
+  .floor path { vector-effect: non-scaling-stroke; stroke-width: 1px; opacity: .24; } .floor .strong { opacity: .42; } .floor .coast { opacity: .5; stroke-width: 1.4px; }
+  main { text-shadow: 0 0 2px var(--sea), 0 0 4px var(--sea), 0 0 8px var(--sea); } .projects li, .tip, .map { text-shadow: none; }      /* as on printed maps: a halo keeps the words clear of the lines */
 
-  .shape { display: block; height: auto; }
-  #experience, #contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); column-gap: clamp(28px, 6vw, 72px); align-items: start; }
+  section { position: relative; padding-block: clamp(40px, 5.5vw, 64px); scroll-margin-top: var(--gap); }
+  h2 { font-weight: 700; }
+  section + section { margin-top: calc(var(--step) + var(--gap)); }
+  section::before { content: ""; position: absolute; inset-inline: -1px; bottom: calc(100% - var(--round)); height: calc(var(--step) + var(--gap) + 2 * var(--round)); background: var(--paper); pointer-events: none; -webkit-mask: var(--strip); mask: var(--strip);
+    --ink: linear-gradient(#000 0 0); --end: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 58' preserveAspectRatio='none'%3E%3Cpath d='M0 0A22 22 0 0 0 22 22V36A22 22 0 0 0 0 58Z'/%3E%3C/svg%3E"); --start: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 58' preserveAspectRatio='none'%3E%3Cpath d='M22 0A22 22 0 0 1 0 22V36A22 22 0 0 1 22 58Z'/%3E%3C/svg%3E");
+    --rise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 65.74 50' preserveAspectRatio='none'%3E%3Cpath d='M0 36Q12 36 20.5 27.5L39.5 8.5Q48 0 60 0H65.74V14Q53.74 14 45.24 22.5L26.24 41.5Q17.74 50 5.74 50H0Z'/%3E%3C/svg%3E");
+    --strip: var(--end) 0 var(--step) / var(--round) calc(var(--gap) + 2 * var(--round)) no-repeat, var(--ink) 0 calc(var(--step) + var(--round)) / calc(var(--k) * (100% - var(--slope)) + 1px) var(--gap) no-repeat,
+      var(--rise) calc(var(--k) * 100%) var(--round) / var(--slope) calc(var(--step) + var(--gap)) no-repeat,
+      var(--ink) 100% var(--round) / calc((1 - var(--k)) * (100% - var(--slope)) + 1px) var(--gap) no-repeat, var(--start) 100% 0 / var(--round) calc(var(--gap) + 2 * var(--round)) no-repeat; }
+  section:nth-of-type(even)::before { transform: scaleX(-1); }   /* the step rises to the right and to the left, in turn */
+  /* above the first folder there is only paper */
+  section:first-of-type::before { height: calc(var(--step) + var(--round));
+    --rise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 36' preserveAspectRatio='none'%3E%3Cpath d='M0 0H60Q48 0 39.5 8.5L20.5 27.5Q12 36 0 36Z'/%3E%3C/svg%3E"); --end: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' preserveAspectRatio='none'%3E%3Cpath d='M0 0H22A22 22 0 0 0 0 22Z'/%3E%3C/svg%3E");
+    --slope: calc(var(--step) * 5 / 3); --strip: var(--end) 0 var(--step) / var(--round) var(--round) no-repeat, var(--ink) 0 0 / calc(var(--k) * (100% - var(--slope)) + 1px) var(--step) no-repeat, var(--rise) calc(var(--k) * 100%) 0 / var(--slope) var(--step) no-repeat; }
+
+  #experience { display: flex; flex-wrap: wrap; column-gap: clamp(28px, 6vw, 72px); align-items: start; } #experience h2 { flex: 1 1 8.6rem; } .jobs { flex: 2.2 1 18.92rem; }   /* side by side only while both fit, with enlarged letters too */
   .jobs li { padding: 14px 0; background: linear-gradient(90deg, currentColor 50%, #0000 0) 0 100% / 4px 1px repeat-x; }
-  .jobs b { font-size: 20px; }
+  .jobs { font-weight: 700; font-size-adjust: .493; } .jobs b { font-size: 1.25rem; font-weight: 800; }   /* bold: the map has many lines here. .493 is the x-height of Hanken Grotesk: the letters shown until it has loaded take almost the same room, so the page seldom jumps */
   .jobs li:first-child { padding-top: 2px; }
   .jobs li:last-child { background: none; }
-  .projects::after { content: ""; min-height: 200px; background: url(shapes/projects.webp) 100% 50% / contain no-repeat; }   /* fills the empty sixth place */
-  .projects:has(li:nth-child(6))::after { content: none; }
-  #contact { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; }
-  #contact .shape { grid-area: 1 / 2 / span 3; width: 236px; }
+
+  /* the kelp, live, on top of the card of its project: always the whole banner, 12 wide and 5 high. The card stands on the right, as high as two others */
+  .projects li:has(.kelp) { grid-area: 1 / 2 / span 2; }
+  .kelp { display: block; position: relative; aspect-ratio: 12 / 5; margin: 2px 0 16px; border-radius: 6px; overflow: hidden; background: #000; }
+  .kelp:not(:has(canvas, img)), .kelp img { background: #0b3233; }   /* until the picture is there */
+  .kelp :is(canvas, img) { display: block; width: 100%; height: 100%; opacity: .8; }   /* opacity: how strong the kelp's colors are, over black as in the banner */
+  .kelp svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; -webkit-user-select: none; user-select: none; filter: drop-shadow(0 0 1.5px rgb(0 0 0 / .6)) drop-shadow(0 0 9px rgb(0 0 0 / .6)); }   /* its title, where the banner has it: white, on a soft shadow */
+  .kelp text { font-size: 216px; font-weight: 900; text-anchor: middle; fill: #fff; forced-color-adjust: none; }
 
   /* the satellites: one low, wide folder. The words stand on the left; the stage takes the rest, out to the edge of the folder */
-  #satellites { display: grid; grid-template-columns: 266px minmax(0, 1fr); column-gap: clamp(20px, 3vw, 40px); align-items: center; padding-block: 0; padding-inline-end: max(0px, calc((100% - 1240px) / 2)); }
+  #satellites { display: grid; grid-template-columns: 300px minmax(0, 1fr); column-gap: clamp(20px, 3vw, 40px); align-items: center; padding-block: 0; padding-inline-end: max(0px, calc((100% - 1240px) / 2)); }
   .stage { position: relative; grid-area: 1 / 2; height: clamp(280px, 30vw, 380px); cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }   /* sideways turns it, up and down still scrolls the page */
+  /* the name of the satellite as a poster behind it; the letters drift apart with the parts (satellite.js) */
+  .poster { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font-weight: 800; font-size: min(33cqw, 55cqh); line-height: .8; letter-spacing: -.02em; text-transform: uppercase; color: var(--poster); text-shadow: none; pointer-events: none; --apart: 0; scale: calc(1 - .14 * var(--apart)); }   /* it shrinks a little meanwhile, so that no letter leaves the folder */
+  .poster span { display: block; white-space: pre; } .poster i { display: inline-block; font-style: normal; transform: translate(calc(var(--x) * var(--apart) * 1em), calc(var(--y) * var(--apart) * 1em)) rotate(calc(var(--r) * var(--apart) * 1deg)); }
   .stage.on { cursor: pointer; } .stage:active { cursor: grabbing; }
   .stage:focus-visible { outline-offset: -8px; border-radius: var(--round); }
   .stage > :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
   .close > canvas { --soft: #0000, #000 32px calc(100% - 32px), #0000; -webkit-mask: linear-gradient(90deg, var(--soft)), linear-gradient(var(--soft)); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, var(--soft)) intersect, linear-gradient(var(--soft)); }   /* a close look fades out toward the edges */
   .live .stage > img { visibility: hidden; }
+  #satellites .stage { container-type: size; background: radial-gradient(closest-side, light-dark(#0000, rgb(255 255 255 / .16)), light-dark(#0000, rgb(255 255 255 / .1)) 45%, #0000); }   /* at night a soft light on the sea, or the dark wings would vanish */
   #satellites:not(.live) :is(canvas, .apart) { visibility: hidden; }
-  #satellites .stops { margin: 0; }
+  .stops :is(button, .years) { background: radial-gradient(closest-side, var(--sea) 70%, #0000); }   /* no depth line may seem to cross out a name */
+  #satellites .stops { margin: 0; padding-top: 28px; }
+  #satellites .apart { margin-bottom: 24px; }
   #satellites .meaning { margin: 14px 0 0; min-height: 3.2em; }   /* room for two lines, so nothing moves when the words change */
   .apart { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
-  .apart input { flex: 1; max-width: 150px; height: 44px; margin: 0; color: inherit; background: none; cursor: pointer; -webkit-appearance: none; appearance: none; }
-  .apart input::-webkit-slider-runnable-track { height: 2px; background: currentColor; }
-  .apart input::-moz-range-track { height: 2px; background: currentColor; }
-  .apart input::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -7px; border: 0; border-radius: 50%; background: currentColor; -webkit-appearance: none; }
-  .apart input::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: currentColor; }
+  .apart input { flex: 1; max-width: 150px; }
+  input { height: 44px; margin: 0; color: inherit; background: none; cursor: pointer; -webkit-appearance: none; appearance: none; }
+  input::-webkit-slider-runnable-track { height: 2px; background: currentColor; }
+  input::-moz-range-track { height: 2px; background: currentColor; }
+  input::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -7px; border: 0; border-radius: 50%; background: currentColor; -webkit-appearance: none; }
+  input::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: currentColor; }
+
+  /* how the model works: the film over the whole folder, one sentence, and a line of time with a stop for each step */
+  #model { display: block; padding-inline: 0; }
+  #model > :not(.stage) { margin-inline: max(20px, calc((100% - 1000px) / 2)); }
+  #model h2 { margin-bottom: 0; }
+  #model .stage { touch-action: pan-y pinch-zoom; height: clamp(340px, min(36vw, 62vh), 560px); --soft: #0000, #000 36px calc(100% - 36px), #0000; }
+  #model .stage > :is(img, canvas) { -webkit-mask: linear-gradient(var(--soft)); mask: linear-gradient(var(--soft)); transition: opacity .2s; }
+  #model .meaning { margin-block: 0 8px; min-height: 1.6em; } @media (max-width: 640px) { #model .meaning { min-height: 3.2em; } }
+  .time { position: relative; --at: 0; }
+  .time ol { display: grid; grid-template-columns: repeat(7, 1fr); margin: 0 0 0 52px; padding: 0; list-style: none; background: linear-gradient(currentColor 0 0) 0 21px / calc(var(--at) * 100%) 2px no-repeat, linear-gradient(color-mix(in srgb, currentColor 40%, #0000) 0 0) 0 21px / 100% 2px no-repeat; }
+  .time li { position: relative; }
+  .time li::before { content: ""; position: absolute; left: -5px; top: 17px; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+  .time li { padding-top: 34px; } .time li button { display: block; position: relative; z-index: 2; font: inherit; font-size: min(1rem, 3.4vw); color: inherit; background: none; border: 0; padding: 0 0 12px; width: 100%; text-align: left; cursor: pointer; }   /* the names lie over the slider, which reaches a little below its line */
+  .time li button:hover { text-decoration: underline; } .time li button[aria-current="step"] { font-weight: 600; }
+  .time input { position: absolute; z-index: 1; left: 44px; top: 0; width: calc(100% - 44px + 8px); }   /* the round handle of a slider stops half its width before the end */
+  .time input::-webkit-slider-runnable-track { background: none; } .time input::-moz-range-track { background: none; }
+  .play { position: absolute; left: -10px; top: 0; width: 44px; height: 44px; padding: 0; color: inherit; background: none; border: 0; cursor: pointer; }
+  .play svg { display: block; width: 24px; height: 24px; margin: auto; fill: currentColor; } .play path:last-child, .playing .play path:first-child { display: none; } .playing .play path:last-child { display: inline; }
+  #model .hint { margin-block: 8px 0; } .said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #model:not(.live) :is(canvas, .tip, .time, .hint) { visibility: hidden; }
+  #model .credit { margin-top: 10px; }
+  .swatches { width: fit-content; box-shadow: 0 0 0 1px light-dark(#0000, rgb(255 255 255 / .3)); }   /* at night the color of water is almost the color of the folder */
 }
+@media (max-width: 1060px) { :root[data-view=color] #places .years { display: block; width: fit-content; margin: -10px 0 0; padding-bottom: 12px; } }   /* the university gets a line of its own */
 @media (max-width: 700px) {
   :root[data-view=color] #satellites { grid-template-columns: minmax(0, 1fr); padding-bottom: 36px; }
+  :root[data-view=color] #satellites .stops { padding-top: 0; } :root[data-view=color] #satellites .apart { margin-bottom: 0; }
   :root[data-view=color] #satellites > .stage { grid-area: auto; margin-inline-start: -20px; }
 }
 @media (max-width: 560px) {
   :root[data-view=color] {
-    --step: 24px; --gap: 10px; --round: 16px; --k: .56;
+    --step: 27px; --k: .56;
+    .intro > .photo { width: 112px; margin: 4px 0 0 20px; grid-area: 3 / 2 / span 2; } h1 { font-size: min(2.875rem, 15vw); } .tagline { font-size: 1.25rem; } .intro > :is(.about, .icons) { grid-column: 1 / -1; }
     .intro, footer { padding-inline: 22px; }
-    main { padding-inline: 8px; }
+    main { margin-inline: 8px; }
     section { padding-inline: 14px; }
-    --block: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='16'/%3E%3C/svg%3E");
-    #experience, #contact { grid-template-columns: minmax(0, 1fr); }
-    #contact .shape { grid-area: auto; width: 150px; margin-top: 22px; }
-    .projects::after { min-height: 150px; background-position: 0 50%; }
-    .kelp img { object-position: 0 50%; }
+    #experience > * { flex-basis: 100%; }
+    .projects li:has(.kelp) { grid-area: auto; }
+    #model > :not(.stage) { margin-inline: 14px; } #model .stage { height: 118vw; } .time ol { margin-left: 0; position: relative; top: 4px; } .time li button { font-size: 14px; padding-bottom: 22px; margin-bottom: -10px; } .time input { left: -8px; width: calc(100% + 16px); top: 4px; }
+    #model .meaning { min-height: 3.2em; padding-right: 52px; } .play { left: auto; right: -10px; top: calc(-8px - 3.2 * 1.0625rem + 5px); }   /* the button stands beside the sentence */
     #satellites { padding-bottom: 28px; padding-inline-end: 14px; } #satellites > .stage { height: 230px; margin-inline: -14px; }
     .source { float: none; display: block; }
   }
 }
+@media (max-width: 36rem) { :root[data-view=color] .time li:nth-child(even) button { padding-top: 1.3em; } }   /* not enough room for the names side by side: every second one stands a line lower */
+@media (max-width: 359px) { :root[data-view=color] { .time li button { font-size: 12px; } #model .meaning { min-height: 4.8em; } .play { top: calc(-8px - 4.8 * 1.0625rem + 5px); } } }
 
 /* Plain view: one quiet column, straight to the facts. No ocean, no colored sections, no map. */
 :root[data-view=plain] {
   --paper: light-dark(#fff, #1b1b1b); --ink: light-dark(#222, #ececec); --muted: light-dark(#666, #a5a5a5); --green: light-dark(#1f5f45, #9fd0b0);
-  body { font-size: 17px; line-height: 1.55; }
+  body { font-size: 1.0625rem; line-height: 1.55; }
   .band { padding-inline: max(20px, calc((100% - 760px) / 2)); }
   #flow, .map, .stops ~ *, .more, .source, #contact, nav a[href="#contact"] { display: none; }   /* the icons under the introduction are the contact */
   .intro { padding-block: 20px 8px; }
-  nav { margin-bottom: 28px; gap: 0 22px; font-size: 15px; }
+  nav { margin-bottom: 28px; gap: 0 22px; font-size: .9375rem; }
   .photo { float: right; width: 132px; border: 0; border-radius: 8px; box-shadow: none; margin: 4px 0 12px 28px; }
-  h1 { font-size: 34px; line-height: 1.15; letter-spacing: -.015em; }
-  .tagline { font-size: 18px; margin: 4px 0 12px; color: var(--muted); }
+  h1 { font-size: 2.125rem; line-height: 1.15; letter-spacing: -.015em; }
+  .tagline { font-size: 1.125rem; margin: 4px 0 12px; color: var(--muted); }
   .icons { margin-top: 6px; gap: 0; }
   .icons a:first-child { margin-left: -10px; }
   .icons svg { width: 24px; height: 24px; }
   section { padding-block: 14px; }
-  h2 { font-size: 20px; letter-spacing: 0; margin-bottom: 8px; padding-bottom: 5px; border-bottom: 1px solid light-dark(#ddd, #3a3a3a); }
+  h2 { font-size: 1.25rem; letter-spacing: 0; margin-bottom: 8px; padding-bottom: 5px; border-bottom: 1px solid light-dark(#ddd, #3a3a3a); }
   section a { color: var(--green); }
   .jobs li { padding: 4px 0; }
-  .jobs p { font-size: 16px; }
+  .jobs p { font-size: 1rem; }
   .projects { display: block; }
   .projects li { background: none; border-radius: 0; padding: 4px 0; }
-  .projects a { font-size: 17px; }
-  .projects p { font-size: 16px; margin: 0; }
+  .projects a { font-size: 1.0625rem; }
+  .projects p { font-size: 1rem; margin: 0; }
   figure { display: block; }
   .stops { margin: 0; }
   .stops li { padding: 0; }
   .stops li::before, .stops li::after { content: none; }
-  .stops button { font-size: 17px; font-weight: 400; min-height: 0; padding: 2px 0; cursor: default; text-decoration: none; }
+  .stops button { font-size: 1.0625rem; font-weight: 400; min-height: 0; padding: 2px 0; cursor: default; text-decoration: none; }
   footer { padding-block: 14px 24px; }
 }
 @media (max-width: 560px) {
   :root[data-view=plain] nav { gap: 0 12px; }   /* the menu and the switch share one line from 360px up */
   :root[data-view=plain] .view button { padding-inline: 9px; }
   :root[data-view=plain] .photo { width: 96px; margin: 2px 0 0 18px; }
+  :root[data-view=plain] #places .years { display: block; margin: 0 0 6px; }
+}
+
+/* browsers from before mid-2024 do not know light-dark() and much else that the color view needs: they stay in the plain view, in its light colors */
+@supports not (color: light-dark(#000, #fff)) { :root[data-view] { color-scheme: light; --paper: #fff; --ink: #222; --muted: #666; --green: #1f5f45; } .view { display: none; } }
+
+/* on paper: the plain view (main.js switches to it), dark on white, small enough for one sheet, with the email address in words */
+@media print { :root { color-scheme: light; } body { zoom: .8; } nav, footer { display: none; } .icons [data-email] { display: flex; align-items: center; gap: 8px; width: auto; } .icons [data-email]::after { content: attr(title); }
+  :root[data-view=color] { :is(#flow, #sea, #satellites, #model, #places, #contact, .kelp, .float), section::before { display: none; } main { overflow: visible; text-shadow: none; } section + section { margin-top: 0; } }   /* where the switch comes too late: the words alone */
 }
 
 /* high contrast mode: keep the slider and the dots in the lists visible */
-@media (forced-colors: active) { .apart input, .stops li::before { forced-color-adjust: none; color: CanvasText; } }
+@media (forced-colors: active) { input, .stops li::before, .time :is(ol, li::before) { forced-color-adjust: none; color: CanvasText; } .swatches, .view [aria-pressed=true] { forced-color-adjust: none; } .view button[aria-pressed="true"] { color: HighlightText; background: Highlight; } }

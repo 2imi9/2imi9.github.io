@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ziming Qi</title>
-<meta name="description" content="Ziming Qi. AI for science and good: Earth observation, ocean modeling, and geospatial foundation models.">
+<meta name="description" content="Ziming Qi. Open-source AI for science and good: Earth observation, ocean modeling, and geospatial foundation models.">
 <link rel="canonical" href="https://2imi9.github.io/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -13,17 +13,20 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://2imi9.github.io/">
 <meta property="og:title" content="Ziming Qi">
-<meta property="og:description" content="AI for science and good: Earth observation, ocean modeling, and geospatial foundation models.">
-<meta property="og:image" content="https://2imi9.github.io/share.png">
+<meta property="og:description" content="Open-source AI for science and good: Earth observation, ocean modeling, and geospatial foundation models.">
+<meta property="og:image" content="https://2imi9.github.io/share.png?7dd12833">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Ziming Qi, over a pale green drawing of ocean currents">
+<meta property="og:image:alt" content="Two satellites joined by an orange line that curls into a loop, above the words: Ziming Qi. I build open-source AI for science and good.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="styles.css">
-<script>try { if (localStorage.getItem("view") === "color") document.documentElement.dataset.view = "color"; } catch { /* private window: stay plain */ }</script>
+<script>{ const late = setTimeout(() => { const font = document.getElementById("font"); if (font) { font.media = "print"; document.head.append(font); } }, 1000); document.addEventListener("load", (e) => { if (e.target.id === "font") { clearTimeout(late); e.target.media = "all"; } }, true); }      /* a font server that does not answer must not hold up the page: after a second it goes on, and the letters follow when they can */</script>
+<link rel="stylesheet" id="font" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<!-- The mark after a file's name changes with the file, so that browsers fetch it again. It may stay as it is when you edit a file by hand. -->
+<link rel="stylesheet" href="styles.css?32aaf7d2">
+<script type="importmap">{"imports": {"./model/film.js": "./model/film.js?f6683593", "./satellite/model.js": "./satellite/model.js?f886de51", "./satellite/three.min.js": "./satellite/three.min.js?a1156a4d"}}</script>
+<script>try { if (localStorage.getItem("view") === "color" && CSS.supports("color", "light-dark(#000, #fff)")) document.documentElement.dataset.view = "color"; } catch { /* private window: stay plain */ }</script>
 </head>
 <body>
 <canvas id="flow" aria-hidden="true"></canvas>
@@ -32,8 +35,10 @@
   <nav aria-label="Sections"><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#places">Places</a><a href="#contact">Contact</a>
     <span class="view" role="group" aria-label="Page style"><button type="button" data-set="color">Color</button><button type="button" data-set="plain">Plain</button></span></nav>
   <img class="photo" src="photo.jpg" width="400" height="400" alt="Portrait of Ziming Qi">
+  <!-- The opening of the color view: two satellites float here, joined by one line (opening.js). -->
+  <div class="float" aria-hidden="true"></div>
   <h1>Ziming Qi</h1>
-  <p class="tagline">I build AI for science and good.</p>
+  <p class="tagline">I build <span>open-source</span> AI for science and good.</p>
   <p class="about">I work on geospatial foundation models, mostly with OlmoEarth. I'm interested in how they can be evaluated autonomously, and in optimizing large models at the inference level so they run faster.</p>
   <p class="icons">
     <a data-gh href="https://github.com/2imi9" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg></a>
@@ -43,11 +48,10 @@
 </header>
 
 <main>
-  <section id="kelp" class="band">
-    <div class="kelp" role="img" aria-label="Giant kelp swaying in the swell, drawn in small strokes"></div>
-  </section>
+  <!-- The sea floor off Boston, behind all folders of the color view (sea.js). -->
+  <div id="sea" aria-hidden="true"><div class="floor"></div></div>
 
-  <section id="experience" class="band sand">
+  <section id="experience" class="band">
     <h2>Experience</h2>
     <ul class="jobs" role="list">
       <li><b>Ai2</b> <span class="years">2026–now</span><p>Student collaborator on OlmoEarth</p></li>
@@ -58,42 +62,56 @@
     </ul>
   </section>
 
-  <section id="projects" class="band sage">
+  <section id="projects" class="band">
     <h2>Projects</h2>
     <ul class="projects" id="repos" role="list">
         <li><a href="https://github.com/2imi9/olmoearth_inferenceX">olmoearth_inferenceX</a><span class="stars">★ 1</span><p>Checks Earth-observation maps: where they&#x27;re likely wrong, how accurate they are from a few labels, and which of two maps is better.</p></li>
-        <li><a href="https://github.com/2imi9/LocalPilot">LocalPilot</a><span class="stars">★ 10</span><p>Autonomous ML research agent that reads papers, proposes experiments, and trains models on a single consumer GPU — zero cloud APIs.</p></li>
         <li><a href="https://github.com/2imi9/OlmoEarth-Agent">OlmoEarth-Agent</a><span class="stars">★ 3</span><p>Agent for OlmoEarth Studio</p></li>
-        <li><a href="https://github.com/2imi9/kelpcheck">kelpcheck</a><p>A giant kelp map that knows where to check: OlmoEarth fine-tuned on Sentinel-2 with Kelpwatch labels, tested against blind NAIP hand labels.</p></li>
-        <li><a href="https://github.com/2imi9/nano-LMcache">nano-LMcache</a><span class="stars">★ 2</span><p>A minimal, readable prefix cache for LLM serving (a nano-LMCache): chunk hashing + LRU CPU KV store + model-aware KV geometry. Runs on CPU.</p></li>
+        <li><div class="kelp" role="img" aria-label="KelpCheck, in white letters over giant kelp swaying in the swell, drawn in small strokes"><svg viewBox="0 0 1200 500"><text x="600" y="313">KelpCheck</text></svg></div><a href="https://github.com/2imi9/kelpcheck">kelpcheck</a><p>A giant kelp map that knows where to check: OlmoEarth fine-tuned on Sentinel-2 with Kelpwatch labels, tested against blind NAIP hand labels.</p></li>
     </ul>
     <p class="more"><a data-gh href="https://github.com/2imi9">All repositories</a></p>
   </section>
 
   <!-- The satellites behind maps like the ones below, in 3D: turn them, tap a part, take them apart (satellite.js). Color view only. The still picture shows until the model runs, and wherever it cannot. -->
-  <section id="satellites" class="band sand" aria-label="Satellites">
-    <div class="stage"><img src="satellite/sentinel-2.webp" width="1632" height="760" alt="Sentinel-2: a gold box with a camera in front and one long solar wing" loading="lazy"></div>
+  <section id="satellites" class="band" aria-label="Satellites">
+    <div class="stage"><p class="poster" aria-hidden="true"></p><img src="satellite/sentinel-2.webp" width="1632" height="760" alt="Sentinel-2: a gold box with a camera in front and one long solar wing" loading="lazy"></div>
     <div>
       <ul class="stops" role="list">
-        <li><button type="button" value="Sentinel-1" data-still="satellite/sentinel-1.webp" data-alt="Sentinel-1: a gold box between two long solar wings, with a long flat radar antenna below" aria-pressed="false">Sentinel-1</button> <span class="years">radar</span></li>
-        <li><button type="button" value="Sentinel-2" data-still="satellite/sentinel-2.webp" data-alt="Sentinel-2: a gold box with a camera in front and one long solar wing" aria-pressed="true">Sentinel-2</button> <span class="years">camera</span></li>
+        <li><button type="button" value="Sentinel-1" data-poster="Senti nel-1" data-still="satellite/sentinel-1.webp" data-alt="Sentinel-1: a gold box between two long solar wings, with a long flat radar antenna below" aria-pressed="false">Sentinel-1</button> <span class="years">radar</span></li>
+        <li><button type="button" value="Sentinel-2" data-poster="Senti nel-2" data-still="satellite/sentinel-2.webp" data-alt="Sentinel-2: a gold box with a camera in front and one long solar wing" aria-pressed="true">Sentinel-2</button> <span class="years">camera</span></li>
+        <li><button type="button" value="Sentinel-3" data-poster="Senti nel-3" data-still="satellite/sentinel-3.webp" data-alt="Sentinel-3: a long black box with silver plates, a silver cone and gold discs below, and one wide solar wing" aria-pressed="false">Sentinel-3</button> <span class="years">camera, heat, radar</span></li>
+        <li><button type="button" value="Landsat 8, 9" data-poster="Land sat 8" data-still="satellite/landsat.webp" data-alt="Landsat 8: a gold eight-sided body with a white camera and an open heat shield in front, and one long solar wing" aria-pressed="false">Landsat 8, 9</button> <span class="years">camera, heat</span></li>
       </ul>
       <p class="meaning">Sentinel-2 took the pictures for the map below.</p>
       <label class="apart">Take apart <input type="range" min="0" max="1" step=".02" value="0"></label>
     </div>
   </section>
 
-  <section id="places" class="band mist">
+  <!-- How such a model works: a film in 3D to stop, step through and turn (model.js, model/film.js). Color view only. The still picture shows until the film runs, and wherever it cannot. -->
+  <section id="model" class="band" aria-labelledby="how">
+    <h2 id="how">How a geospatial foundation model works</h2>
+    <p class="hint">Drag to turn. Point at or tap a patch to see what it is.</p>
+    <div class="stage"><img src="model/still.webp" width="2100" height="780" alt="Four stacks of small patches cut from satellite images, one stack for each season. The masked patches lie face down, and lines run from visible ones to one that the model is predicting." loading="lazy"></div>
+    <p class="meaning">It learns by predicting masked patches from the visible ones.</p>
+    <div class="time">
+      <button type="button" class="play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+      <input type="range" min="0" max="7" step=".01" value="0" aria-label="Where the film is">
+      <ol role="list"><li><button type="button">Input</button></li><li><button type="button">Mask</button></li><li><button type="button">Encode</button></li><li><button type="button">Decode</button></li><li><button type="button">Loss</button></li><li><button type="button">Train</button></li><li><button type="button">Embed</button></li></ol>
+    </div>
+    <p class="credit">Real images. Predictions, weights and embeddings from OlmoEarth-v1-Base by Ai2 (<a href="https://huggingface.co/allenai/OlmoEarth-v1-Base/blob/main/LICENSE.txt">license</a>). Contains modified Copernicus Sentinel data 2026 (radar processed by Catalyst, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and Landsat data courtesy of the U.S. Geological Survey.</p>
+  </section>
+
+  <section id="places" class="band">
     <figure>
-      <div class="map" role="img" aria-label="The city from space, turning from a satellite photo on the left into colored squares on the right"><img src="places/boston.webp" width="1200" height="1200" alt="" loading="lazy"><svg viewBox="0 0 1200 1200" aria-hidden="true"><path class="hair" d="M89 48h14M96 41v14M89 1168h14M96 1161v14M217 48h14M224 41v14M217 1168h14M224 1161v14M345 48h14M352 41v14M345 1168h14M352 1161v14M473 48h14M480 41v14M473 1168h14M480 1161v14M601 48h14M608 41v14M601 1168h14M608 1161v14M729 48h14M736 41v14M729 1168h14M736 1161v14M857 48h14M864 41v14M857 1168h14M864 1161v14M985 48h14M992 41v14M985 1168h14M992 1161v14M1113 48h14M1120 41v14M1113 1168h14M1120 1161v14M33 96h14M40 89v14M1165 96h14M1172 89v14M33 224h14M40 217v14M1165 224h14M1172 217v14M33 352h14M40 345v14M1165 352h14M1172 345v14M33 480h14M40 473v14M1165 480h14M1172 473v14M33 608h14M40 601v14M1165 608h14M1172 601v14M33 736h14M40 729v14M1165 736h14M1172 729v14M33 864h14M40 857v14M1165 864h14M1172 857v14M33 992h14M40 985v14M1165 992h14M1172 985v14M33 1120h14M40 1113v14M1165 1120h14M1172 1113v14M608 20V452M608 764V1185M20 608H452M764 608H1185M96 96H1120V1120H96Z"/><circle class="ring" cx="608" cy="608" r="156"/><path class="ring" d="M608 578v60M578 608h60M718 718L870 870"/><g class="tag"><rect class="slab" x="800" y="930" width="312" height="112"/><text class="place" x="822" y="980">Boston, MA</text><text class="tiny" x="822" y="1016">42.36° N  71.06° W</text></g><g class="bar"><path class="scale" d="M128 1088v-14h200v14"/><rect class="slab" x="128" y="1026" width="74" height="36"/><text class="tiny" x="138" y="1052">2 km</text></g></svg></div>
+      <div class="map" role="img" aria-label="The city from space, turning from a satellite image on the left into the model's embeddings, drawn as colored squares, on the right"><img src="places/boston.webp" width="1200" height="1200" alt="" loading="lazy"><svg viewBox="0 0 1200 1200" aria-hidden="true"><path class="hair" d="M89 48h14M96 41v14M89 1168h14M96 1161v14M217 48h14M224 41v14M217 1168h14M224 1161v14M345 48h14M352 41v14M345 1168h14M352 1161v14M473 48h14M480 41v14M473 1168h14M480 1161v14M601 48h14M608 41v14M601 1168h14M608 1161v14M729 48h14M736 41v14M729 1168h14M736 1161v14M857 48h14M864 41v14M857 1168h14M864 1161v14M985 48h14M992 41v14M985 1168h14M992 1161v14M1113 48h14M1120 41v14M1113 1168h14M1120 1161v14M33 96h14M40 89v14M1165 96h14M1172 89v14M33 224h14M40 217v14M1165 224h14M1172 217v14M33 352h14M40 345v14M1165 352h14M1172 345v14M33 480h14M40 473v14M1165 480h14M1172 473v14M33 608h14M40 601v14M1165 608h14M1172 601v14M33 736h14M40 729v14M1165 736h14M1172 729v14M33 864h14M40 857v14M1165 864h14M1172 857v14M33 992h14M40 985v14M1165 992h14M1172 985v14M33 1120h14M40 1113v14M1165 1120h14M1172 1113v14M608 20V452M608 764V1185M20 608H452M764 608H1185M96 96H1120V1120H96Z"/><circle class="ring" cx="608" cy="608" r="156"/><path class="ring" d="M608 578v60M578 608h60M718 718L870 870"/><g class="tag"><rect class="slab" x="800" y="930" width="312" height="112"/><text class="place" x="822" y="980">Boston, MA</text><text class="tiny" x="822" y="1016">42.36° N  71.06° W</text></g><g class="bar"><path class="scale" d="M128 1088v-14h200v14"/><rect class="slab" x="128" y="1026" width="74" height="36"/><text class="tiny" x="138" y="1052">2 km</text></g></svg></div>
       <figcaption>
         <h2>Places</h2>
         <!-- Oldest first; the last one is where I live now. To add a place, make its map (see README) and add a line. -->
         <ol class="stops" role="list">
-          <li><button type="button" data-map="places/cleveland.webp" data-at="41.50° N  81.69° W">Cleveland, OH</button> <span class="years">2023</span></li>
-          <li><button type="button" data-map="places/boston.webp" data-at="42.36° N  71.06° W">Boston, MA</button> <span class="years">2024–2026</span></li>
+          <li><button type="button" data-map="places/cleveland.webp" data-at="41.50° N  81.69° W">Cleveland, OH</button> <span class="years">Case Western Reserve University, 2023</span></li>
+          <li><button type="button" data-map="places/boston.webp" data-at="42.36° N  71.06° W">Boston, MA</button> <span class="years">Northeastern University, 2024–2026</span></li>
         </ol>
-        <p>Left: what Sentinel-2 sees. Right: what OlmoEarth sees, at 10 meters per pixel. Similar ground shares a color.</p>
+        <p>Left: a Sentinel-2 image. Right: its OlmoEarth embeddings, at 10 meters per pixel. Similar ones share a color.</p>
         <div class="swatches" role="group" aria-label="What the colors show">
           <button type="button" style="background:#dccbbf" data-color="dccbbf" aria-label="Homes and streets"></button>
           <button type="button" style="background:#e89781" data-color="e89781" aria-label="Paved and bare ground"></button>
@@ -104,24 +122,26 @@
           <button type="button" style="background:#1d3d47" data-color="1d3d47" aria-label="Water"></button>
         </div>
         <p class="meaning" aria-live="polite">Point at or tap a color to see what it shows.</p>
-        <p class="credit">Contains modified Copernicus Sentinel data 2026. Embedding from OlmoEarth-v1-Base by Ai2, color groups named by eye. Map style inspired by Anton Elfilter's collage posters.</p>
+        <p class="credit">Contains modified Copernicus Sentinel data 2026. Embeddings from OlmoEarth-v1-Base by Ai2 (<a href="https://huggingface.co/allenai/OlmoEarth-v1-Base/blob/main/LICENSE.txt">license</a>), color groups named by eye. Map style inspired by Anton Elfilter's collage posters.</p>
       </figcaption>
     </figure>
   </section>
 
-  <section id="contact" class="band char">
+  <section id="contact" class="band">
     <h2>Say hello</h2>
     <p class="ask">For open-source collaborations, email me.</p>
     <p class="address"><a data-email id="email" href="mailto:zimingqi26@gmail.com">zimingqi26@gmail.com</a></p>
-    <img class="shape" src="shapes/contact.webp" width="480" height="480" alt="" loading="lazy">
   </section>
 </main>
 
-<footer class="band">© <span id="year">2026</span> Ziming Qi <span class="source">Kelp drawn from a photo © Ralph Pace</span></footer>
+<footer class="band">© <span id="year">2026</span> Ziming Qi <span class="source">Kelp drawn from a photo © Ralph Pace. Sea floor off Boston: ETOPO 2022, NOAA</span></footer>
 
-<script src="main.js"></script>
-<script src="ocean.js"></script>
-<script src="kelp.js"></script>
-<script src="satellite.js"></script>
+<script src="main.js?884135c1"></script>
+<script src="opening.js?cb55bee6"></script>
+<script src="ocean.js?52ef1f24"></script>
+<script src="sea.js?3efa1a6c"></script>
+<script src="kelp.js?ec198660"></script>
+<script src="satellite.js?f631a5fb"></script>
+<script src="model.js?91603cc1"></script>
 </body>
 </html>

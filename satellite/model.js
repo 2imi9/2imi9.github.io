@@ -1,6 +1,6 @@
-/* Sentinel-1 and Sentinel-2 built from simple shapes, and the small stage that draws them with three.js.
+/* Sentinel-1, Sentinel-2, Sentinel-3 and Landsat 8 built from simple shapes, and the small stage that draws them with three.js. The film (model/film.js) borrows them from here.
    Sizes and places are in metres, in the axes of the official drawings: x = direction of flight, y = to the right, z = down to Earth.
-   Measured in the official drawings and checked against photos; the README lists the sources. */
+   Measured in the official drawings (Landsat: in NASA's 3D models) and checked against photos; the README lists the sources. */
 import { WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, MeshStandardMaterial, MeshBasicMaterial, BufferGeometry, Float32BufferAttribute, SphereGeometry, BoxGeometry,
   CanvasTexture, DirectionalLight, PMREMGenerator, Raycaster, Vector2, Vector3, Color, SRGBColorSpace, PCFShadowMap, BackSide, NoBlending, NeutralToneMapping } from "./three.min.js";
 
@@ -149,7 +149,131 @@ const sentinel1 = () => {
     ] },
   ] };
 };
-export const SATELLITES = { "Sentinel-1": sentinel1, "Sentinel-2": sentinel2 };
+/* ---------- Sentinel-3 ---------- */
+/* The launch ring flies in front, at x = 0. */
+const sentinel3 = () => {
+  const SOFT = [.36, .009], sides = [-1, 1];
+  const stack = (x, y, list, n = 24, way = 1) => list.map(([skin, z, profile]) => [skin, round([x, y, z * way], [x, y, 9 * way], profile, n)]);      // turned shapes on one spot; way -1: on top
+  const solid = (points, faces, foil) => { const p = points.map(V); return crumple(faces.split(" ").flatMap((f) => fan([...f].map((i) => p[parseInt(i, 16)]))), ...foil); };      // flat faces, by corner (hex)
+  const plates = (axis, at, list) => ["silver", list.flatMap(([a, A, b, B]) => prism(axis, [[a, b], [A, b], [A, B], [a, B]], at - .025, at + .025)).map((f) => ({ ...f, tint: .75 }))];      // mirrors that shed heat
+  const mouth = (x, y, z, long, wide, bend) => [["silver", .016], ["black", 0]].map(([skin, rim]) => {      // a dark opening with a thin rim
+    const p = Array.from({ length: 34 }, (_, i) => { const t = -Math.cos((i >> 1) * Math.PI / 16), d = bend * t * t + sides[i % 2] * (wide + rim) * (1 - t ** 8) ** .5; return V([x + d, y + (long + rim) * t, z - rim / 4]); });
+    return [skin, p.slice(2).map((q, i) => i % 2 ? facet(p[i + 1], p[i], q) : facet(p[i], p[i + 1], q))];
+  });
+  const [c, d] = [.914, .407], wing = (w, s, up = 0) => [s * d - up * c - 2.28, -2.84 - s * c - up * d, w];      // a point on the wing: across, out; facing a low sun behind
+  const slab = (w, W, s, S, up = 0) => prism("z", [[s, -.03 - up], [S, -.03 - up], [S, up], [s, up]].map(([a, b]) => wing(0, a, b).slice(0, 2)), w, W);
+  const panel = (k) => {
+    const a = .077 + k * 1.435, far = .6 + k * .3, q = [[-1.25, a], [-1.25, a + 1.4], [1.25, a + 1.4], [1.25, a]].map(([w, s]) => V(wing(w, s, .003)));
+    return [[far * d, -far * c, 0], ["fields", fan(q).map((f, i) => facet(...f, { uv: [[0, 0], [i, 1], [1, 1 - i]] }))], ["back", slab(-1.25, 1.25, a, a + 1.4)],
+      ["silver", [[-.08, .7], ...sides.flatMap((i) => [[i * 1.21, -.02, .05], [i * 1.05, .2], [i * 1.05, 1.2]])].flatMap(([w, s, r = .02]) => slab(w - r, w + r, a + s - r, a + s + r, .01))]];      // hinges and pins
+  };
+  return { turn: [126, -27], parts: [
+    { name: "Color camera", does: "sees 21 colors of light on sea and land", look: [40, -25], pieces: [
+      [[-.9, 0, 0], ["dark", [...box([-2.86, -2.965], [-.55, .755], [-.445, .54], SOFT), ...box([-2.965, -3.72], [-.395, .705], [-.42, .49], SOFT), ...prism("x", [[-.05, .48], [-.05, .7], [.4, .7], [.62, .48]], -3.03, -3.7, [.36, .002])]],
+        plates("y", .705, [[-3.02, -3.55, -.385, .46]]), plates("z", -.42, [[-3, -3.54, -.17, .3]]), ...mouth(-3.42, .2, .708, .13, .03, 0), plates("x", -3.69, [[-.03, .31, .56, .68]]), ["black", box([-3.7, -3.72], [-.02, .3], [.57, .67])]],
+    ] },
+    { name: "Thermometer", does: "takes the sea's temperature from two angles", look: [60, -45], pieces: [
+      [[-.2, 0, .7], ["dark", solid([[-1.84, .73, .62], [-1.84, -.7, .62], [-2.88, -.47, .6], [-2.88, .73, .6], [-1.92, .7, .89], [-1.92, -.27, .89], [-3.05, -.27, .89], [-3.05, .61, .89], [-3.15, 0, .89], [-3.15, .4, .89]], "0123 479865 0451 0374 1562 268 3289 397", [.5, .002])],
+        ...mouth(-2.04, .2, .898, .46, .078, -.14), ...mouth(-3.03, .17, .898, .42, .1, .09)],
+    ] },
+    { name: "Radar dish", does: "measures the height of the sea and its waves", look: [10, -25], pieces: [
+      [[0, 0, .4], ...stack(-.68, 0, [["black", .64, [[-.04, 0], [-.04, .44], [.02, .46], [.14, .6], [.14, .585], [.08, .42], [.04, .22], [.03, 0]]], ["gold", .77, [[0, .6], [0, .608], [.02, .608], [.02, .585]]], ["gold", 1.03, [[0, .05], [.06, .05], [.06, 0]]]], 48),
+        ["silver", [[-.68, .49], [-1.07, -.26], [-.3, -.26]].flatMap(([x, y]) => rod([x, y, .74], [-.68, 0, 1.06], .012))]],
+      [[0, 0, 1], ["silver", crumple(round([-.68, 0, .79], [-.68, 0, 2], [[0, 0], [0, .6], [.35, .07], [.36, 0]], 18).map((t) => t.at), .3, .01)]],      // its silver cover
+    ] },
+    { name: "Moisture sensor", does: "measures moisture in the air, which slows the radar", look: [118, -36], pieces: [
+      [[-.25, -.5, 0], ["dark", [...box([-2.38, -3.6], [-.51, -1.1], [-.2, -.13], FINE), ...prism("x", [[-.56, -.13], [-1, -.13], [-1, .1], [-.9, .36], [-.62, .36], [-.56, .1]], -2.38, -2.86, FINE), ...crumple(round([-3.46, -.79, -.1], [-3.05, -.79, .81], [[0, 0], [0, .16], [.24, .31]], 16).map((t) => t.at), .25, .008)]],
+        ["silver", prism("x", [[-1, -.12], [-1.02, -.12], [-1.02, .1], [-.91, .39]], -2.39, -2.85)], ["gold", round([-3.37, -.79, .1], [-2.96, -.79, 1.01], [[0, .28], [.045, .325], [.055, .325], [.02, .2], [.005, 0]], 48)], ["black", rod([-2.84, -.79, .32], [-2.99, -.79, .29], .03, .045)]],
+    ] },
+    { name: "Tracking antenna", does: "hears beacons on the ground to know its orbit", look: [15, -14], pieces: [
+      [[0, 0, .65], ...stack(-1.57, -.09, [["silver", .64, [[0, 0], [0, .075], [.12, .075], [.12, .05]]], ["gold", .76, [[0, .055], ...[.03, .08, .13].flatMap((h) => [[h, .055], [h, .04], [h + .02, .04], [h + .02, .055]]), [.19, .03]]], ["pale", .95, [[0, .028], [.17, .008], [.17, 0]]]])],
+    ] },
+    { name: "Laser mirrors", does: "reflect lasers from the ground, to measure its distance", look: [20, -24], pieces: [
+      [[0, -.1, .5], ...stack(-1.13, -.64, [["dark", .64, [[0, 0], [0, .045], [.13, .045]]], ["cream", .76, [[0, .058], [.025, .058], [.045, .035], [.045, 0]]]]), ...[0, 1, 2, 3, 4, 5, 6].flatMap((i) => stack((i && .04 * Math.cos(i * 1.047)) - 1.13, (i && .04 * Math.sin(i * 1.047)) - .64, [["black", .76, [[0, .014], [.047, .014], [.047, 0]]]], 12))],
+    ] },
+    { name: "Radio antennas", does: "beam pictures to Earth and take orders", look: [340, -28], pieces: [
+      [[0, 0, .6], ["foil", box([-1.4, -1.56], [.52, .68], [.64, .78], FINE)], ...stack(-1.49, .563, [["gold", .74, [[0, .05], [.1, .06], [.1, .234], [.12, .234], ...[.19, .14, .09, .04].flatMap((r) => [[.12, r + .012], [.112, r]]), [.12, 0]]]], 48)],
+      ...[[-.09, -.59, .7, 1], [-.08, -.395, .79, -1]].map(([x, y, z, way]) => [[0, 0, way * .45], ...stack(x, y, [["black", .6, [[0, 0], [0, .035], [z - .6, .035]]], ["pale", z, [[0, .032], [.21, .02], [.21, 0]]], ["hit", .6, [[0, .08], [.4, .08]]]], 16, way)]),
+    ] },
+    { name: "Satnav antennas", does: "tell it where it is", look: [40, 22], pieces: [
+      [[-.1, 0, -.5], ["dark", box([-2.79, -2.97], [-.28, .295], [-.785, -.6], FINE)], ...sides.flatMap((i) => stack(-2.88, i * .2, [["silver", .785, [[0, .103], [.1, .103], [.1, .09], [.07, .09], [.07, 0]]]], 32, -1))],
+    ] },
+    { name: "Star trackers", does: "read the stars to know where it points", look: [350, 8], pieces: [
+      [[0, .55, 0], ["dark", box([-1.36, -1.66], [.74, .86], [-.4, -.12], FINE)], ...[[-1.51, 1.02, -.13], [-1.29, 1.02, -.4], [-1.72, 1.02, -.26]].flatMap((q) => [["dark", [[0, .07], [.31, .075]]], ["silver", [[.31, .078], [.32, .078], [.32, .062], [.26, .055]]], ["black", [[.26, .055], [.26, 0]]]].map(([skin, profile]) => [skin, round([-1.5, .78, -.27], q, profile)]))],
+    ] },
+    { name: "Body", does: "wrapped in black foil; its silver plates shed heat", look: [330, 20], pieces: [
+      [[0, 0, 0], ["dark", [...box([-.11, -1.86], [-.73, .74], [-.635, .655], SOFT), ...solid([[-1.84, .75, -.62], [-2.85, .75, -.62], [-2.85, -.73, -.62], [-1.84, -.73, -.62], [-1.84, .75, .65], [-2.85, .75, .65], [-2.85, -.5, .65], [-1.84, -.73, .65], [-2.38, -1.1, -.28], [-2.85, -1.1, -.28], [-2.85, -1.1, -.2], [-2.38, -1.1, -.2], [-2.85, -.5, -.2], [-1.84, -.73, -.2]], "0321 4567 0154 129ac65 d76c 3db8 3892 8ba9 dcab 0473", SOFT),
+        ...sides.flatMap((i) => sides.flatMap((j) => box([-.07, -.27], [i * .74 - .07, i * .74 + .07], [j * .57 - .06, j * .57 + .06], FINE)))]]],
+      [[.55, 0, 0], ["silver", round([-.11, 0, 0], [1, 0, 0], [[0, .49], [.06, .49], [.11, .47], [.11, .45], [0, .45], [0, .49]], 64)]],
+      [[0, .3, 0], plates("y", .75, [[-.17, -.77, .09, .53], [-.17, -.77, -.49, -.05], [-.84, -1.15, .16, .46], [-.84, -1.15, -.43, -.12], [-1.28, -1.57, .24, .53], [-1.95, -2.75, -.22, .5], [-1.92, -2.19, -.52, -.27], [-2.38, -2.51, -.52, -.27]])],
+      [[0, 0, -.35], plates("z", -.63, [[-1.9, -2.54, -.27, .48], [-1.13, -1.6, .04, .43], [-1.35, -1.72, -.06, -.66], [-.97, -1.29, -.1, -.35], [-.97, -1.29, -.41, -.66], [-.21, -.91, -.06, -.67], [-.18, -.64, .26, .66]])],
+      [[0, -.3, 0], plates("y", -.73, [[-.6, -1.67, -.59, -.1], [-.39, -1.21, .07, .58], [-1.25, -1.73, .1, .57]])],
+    ] },
+    { name: "Solar wing", does: "makes the power, and turns with the sun", look: [105, -5], pieces: [
+      ...[0, 1, 2].map(panel),
+      [[0, -.4, 0], ["gold", [...round([-1.45, -.73, 0], [-1.45, -2, 0], [[0, 0], [0, .13], [.05, .13], [.05, .08], [.12, .08], [.12, 0]]), ...[-.88, -1.55].flatMap((y) => box([-1.42, -1.48], [y - .03, y + .03], [-.13, .13]))]], ["silver", sides.flatMap((i) => [...rod([-1.45, -.88, i * .1], [-1.45, -1.55, i * .1], .025), ...rod([-1.45, -1.55, i * .1], wing(i * 1.2, .02), .025)])]],
+    ] },
+  ] };
+};
+
+/* ---------- Landsat 8 and 9 ---------- */
+/* Near twins; where they differ, this is 8. Landsat 9 wears silver foil, not gold. x = 0 is the rear wall of the eight-sided body, y = z = 0 its middle. */
+const landsat = () => {
+  const ends = [-1, 1], bar = (a, b, r, R) => rod(a, b, r, R, 14), CALM = [.45, .01];
+  const turned = (axis, angle, shapes, x = 0) => { const turn = (p) => p.clone().applyAxisAngle(V(axis), angle * Math.PI / 180); return shapes.map(([skin, list]) => [skin, list.map((t) => ({ ...t, at: t.at.map((p) => turn(p).add(V([x, 0, 0]))), out: t.out.map(turn) }))]); };
+  const on = (k, shapes) => turned([1, 0, 0], k * 45, shapes);      // built on the right, then turned to side k: 2 faces the Earth, 4 the wing, 6 the sky
+  const boxes = (skin, deep, list, foil) => list.flatMap(([k, x, X, y, z, Z]) => on(k, [[skin, box([x, X], [y - deep, y], [z, Z], foil)]]));
+  const mirror = (x, X, y, z, Z) => [["pale", box([x, X], [y - .14, y], [z, Z])], ["silver", box([x + .05, X - .05], [y - .04, y + .007], [z + .05, Z - .05])]];
+  const house = (x, z, Z, top, foil) => [foil ? "foil" : "pale", prism("z", [[x, .9], [x + .9, .9], [x + .9, top - .24], [x + .65, top], [x + .25, top], [x, top - .24]], z, Z, foil)];      // a box with a slanted roof
+  const disc = (n, r) => [...Array(n)].map((_, i) => { const k = (i + .5) * 2 * Math.PI / n; return [r * Math.cos(k), r * Math.sin(k)]; });
+  const port = (axis, side, to) => [["pale", .13, 1], ["black", .11, 1.01]].map(([skin, r, far]) => [skin, prism(axis, disc(16, r).map(([u, v]) => [4.09 + u, side + v + Math.sign(v) * .1]), to * .75, to * far)]);      // one of the camera's two openings
+  const wing = (shapes) => turned([0, 1, 0], -40, shapes, .3), hinges = (r, s, S, z) => [-.85, 0, .85].flatMap((x) => box([x - r, x + r], [-S, -s], [z, z + .036]));      // built flat, then turned: the cells look up and ahead, at the morning sun
+  const panel = (k) => {      // the first of the four is shorter
+    const a = 1.03 + k * 2.67, b = a + 2.6, s = k ? a : 1.87;
+    return [[0, -.5 - k * .3, 0], ...wing([["rows", fan([[-1.365, s], [1.365, s], [1.365, b], [-1.365, b]]).map((f) => facet(...f.map(([x, y]) => V([x, -y, 0])), { uv: f.map(([x, y]) => [(y - a) / 2.6, x / 2.73 + .5]) }))], ["back", box([-1.365, 1.365], [-b, -s], [.003, .035])], ...(k ? [["copper", hinges(.09, a - .16, a + .09, -.006)], ["silver", hinges(.04, a - .11, a + .04, -.03)]] : [])])];
+  };
+  return { turn: [298, 13], parts: [
+    { name: "Camera", does: "sees 9 colors of light, some invisible to us", look: [215, -18], pieces: [
+      [[1.3, -.3, -.6], ["pale", [["x", [[-.92, -1.32], [.8, -1.36], [.8, -.08], [.3, .4], [-.5, .4], [-.92, .1]], 2.7, 3.1], ["y", [[3.08, -1], [4.12, -1], [4.35, -.6], [4.35, -.15], [3.08, -.15]], -.58, .6], ["y", [[3.7, -.16], [4.35, -.16], [4.24, .48], [3.92, .48]], -.57, .28], ["x", [[-.57, -.16], [-.27, .34], [.22, .34], [.28, -.16]], 3.08, 3.9]].flatMap((p) => prism(...p, CALM))],
+        ...on(4, mirror(3.08, 3.45, .84, .16, .7)), ...port("z", -.08, .55), ...port("y", .24, -.63)],
+    ] },
+    { name: "Heat sensor", does: "feels how warm the ground is", look: [318, 14], pieces: [
+      [[1.3, .25, .6], ["foil", prism("z", [[2.71, .5], [3.6, .5], [4.03, .85], [4.37, .85], [4.37, 1.15], [2.71, 1.15]], .22, 1.1, FOIL)], ["silver", [...bar([3.3, .52, .7], [3.3, .47, .7], .12), ...box([2.92, 3.08], [.55, .76], [1.08, 1.13])]], ["black", bar([3.27, .86, 1], [3.27, .86, 1.12], .12)],
+        ["pale", box([2.45, 4.37], [1.15, 1.2], [.17, 1.12])], ["foil", [...box([2.47, 3.1], [1.16, 1.215], [.19, .77], CALM), ...box([3.1, 4.35], [1.16, 1.215], [.19, .41], CALM)]], ["black", rod([3.27, 1.1, .59], [3.27, 1.206, .59], .16)]],
+      [[1.3, 1.1, 1], ["pale", box([2.45, 4.37], [1.2, 2.45], [1.13, 1.16])], ["silver", box([2.48, 4.34], [1.21, 2.44], [1.11, 1.135])], ...[2.45, 4.345].flatMap((x) => [["foil", prism("x", [[1.2, .17], [1.2, 1.14], [2.44, 1.14]], x, x + .025, CALM)], ["pale", bar([x + .012, 1.2, .16], [x + .012, 2.45, 1.13], .018)]])],      // the shield: it hides the warm Earth from the cold plates
+    ] },
+    { name: "Body", does: "wrapped in foil, gold on 8, silver on 9", look: [30, 12], pieces: [
+      [[0, 0, 0], ["foil", prism("x", disc(8, 1.06), .02, 2.46, FOIL)], ["foil", prism("x", disc(10, .92), -.27, .07, FOIL)], ["silver", round([-.24, 0, 0], [-1, 0, 0], [[0, .94], [.08, .94], [.08, .86], [0, .86]], 64)],
+        ...boxes("foil", .25, [[0, 1.3, 2.08, 1.15, -.3, .34], [7, .08, .64, 1.22, -.35, .24], [7, 1.36, 1.86, 1.2, -.11, .36], [1, .43, 1.18, 1.2, -.3, .3], [1, 1.5, 1.8, 1.2, -.12, .3], [1, 2, 2.25, 1.2, 0, .3], [4, 1, 2.1, 1.1, -.35, .35], [2, 2.04, 2.2, 1.2, -.27, -.05], [2, 2.04, 2.2, 1.2, .07, .29], ...[.49, .81, 1.13, 1.45].map((x) => [2, x, x + .17, 1.13, .08, .38]), [2, .1, .38, 1.1, -.31, -.12], [2, .1, .38, 1.1, .2, .4]], CALM), ...boxes("pale", .1, [[1, 1.36, 2.3, 1.02, -.35, .34], [2, .5, 2.4, 1.02, -.28, .4]]), ...on(6, [house(.05, -.34, .23, 1.28, CALM)]),
+        ...ends.flatMap((j) => [[.66, -.5, 0], [1.95, -.2, .2]].flatMap(([x, ...far]) => [["gold", far.flatMap((d) => bar([x + d, -.66, j * .72], [x, -1.18, j * .8], .05))], ["pale", bar([x, -1.16, j * .8], [x, -1.22, j * .8], .08)]]))],      // four feet held the folded wing
+      [[.65, 0, 0], ["foil", prism("x", [[-1.08, -1.07], [-.65, -1.42], [.92, -1.42], [1.1, -1.28], [1.1, 1.2], [-.65, 1.2], [-1.08, .85]], 2.53, 2.71, FOIL)], ["foil", prism("x", disc(8, .97), 2.4, 2.54)]],
+      ...ends.map((j) => [[0, -.4, j * .4], ...on(4 - j, [house(.75, j * -.12, j * .26, 1.4, CALM), house(.75, j * -.16, j * -.12, 1.4)])]),
+    ] },
+    { name: "Radiators", does: "give off heat into dark space", look: [12, 8], pieces: [
+      [[0, .5, 0], ...mirror(.1, 1.22, 1.04, -.36, .36), ...boxes("pale", .06, [[0, 1.6, 2.02, 1.17, -.07, .3], [7, .74, 1.24, 1.03, -.42, .15], [7, 1.4, 1.82, 1.22, -.07, .32], [1, 1.52, 1.78, 1.22, -.1, .28]])],
+      [[1.3, .75, -.7], ...mirror(3.11, 3.94, .72, -1.38, -.85), ...mirror(3.32, 4.46, .74, -.9, -.22), ["pale", [...box([3.32, 4.46], [.74, 1.12], [-.25, -.22]), ...[3.32, 4.44].flatMap((x) => prism("x", [[.74, -.85], [.74, -.23], [1.12, -.23]], x, x + .02))]]],
+    ] },
+    { name: "Star trackers", does: "read the stars to know where it points", look: [36, 12], pieces: [
+      [[-.1, .7, -.3], ...on(-.4, [["foil", prism("z", [[2.2, 1], [2.53, 1], [2.53, 1.36], [2.42, 1.36]], -.58, -.06, CALM)], ...[-.455, -.185].flatMap((z) => [["gold", bar([2.4, 1.18, z], [2.19, 1.395, z], .08, .1)], ["black", bar([2.2, 1.385, z], [2.188, 1.397, z], .085)]])])],
+    ] },
+    { name: "Gyroscope", does: "feels every turn it makes", look: [25, 28], pieces: [[[-.1, .1, -.8], ...on(7, [["foil", box([2.04, 2.5], [.9, 1.24], [-.79, -.11], CALM)], ["pale", box([2.08, 2.46], [1.2, 1.26], [-.75, -.15])]])]] },
+    { name: "Radio antennas", does: "beam pictures to Earth and take orders", look: [20, -25], pieces: [
+      ...[.28, 1.82].map((x) => [[0, 0, .75], ["gold", bar([x, 0, .95], [x, 0, 1.24], .1)], ["black", bar([x, 0, 1.24], [x, 0, 1.43], .05, .02)]]),
+      ...[-.42, .4].flatMap((y) => [[-1.36, -1], [1.16, 1]].map(([z, s]) => { const at = (d) => [2.58, y + s * .04, z + d * s]; return [[.65, 0, s * .45], ["foil", bar(at(0), at(.2), .07)], ["pale", round(at(.2), at(1), [[0, .065], [.02, .065], [.02, .03], [.17, .03], [.19, .015], [.19, 0]], 14)], ["hit", bar(at(.2), at(.4), .08)]]; })),
+    ] },
+    { name: "Thrusters", does: "push it back onto its path", look: [60, 8], pieces: [[[-.6, 0, 0], ...[1, 3, 5, 7].flatMap((k) => on(k, [["silver", box([-.3, -.24], [.58, .8], [-.12, .12])], ["black", ends.flatMap((j) => round([-.29, .69, j * .06], [-1, .69, j * .06], [[0, .02], [.02, .02], [.09, .045], [.05, 0]], 12))]]))]] },
+    { name: "Sun sensors", does: "tell it where the sun is", look: [45, -4], pieces: [[[-.3, .4, .2], ...[[0, -.02, .23], [1, .16, -.18]].flatMap(([k, x, z]) => on(k, [["gold", bar([x, .9, z], [x, 1.16, z], .06)], ["black", bar([x, 1.15, z], [x, 1.165, z], .04)]]))]] },
+    { name: "Satnav antennas", does: "tell it where it is", look: [45, 30], pieces: [
+      ...[-.7, .6].map((y) => [[-.3, y / 2, -.6], ["gold", box([.04, .14], [y - .05, y + .05], [-1.16, -.6])], ["black", box([0, .18], [y - .09, y + .09], [-1.18, -1.155])], ["pale", rod([.09, y, -1.17], [.09, y, -1.2], .085, .085, 8)]]),
+      ...[-.23, .23].map((y) => [[-.6, 0, -.3], ["gold", bar([-.06, y, -.93], [-.35, y, -1.12], .05, .1)], ["pale", bar([-.34, y, -1.113], [-.365, y, -1.13], .08)]]),
+    ] },
+    { name: "Solar wing", does: "makes the power, and turns with the sun", look: [215, 25], pieces: [
+      ...[0, 1, 2, 3].map(panel),
+      [[0, -.3, 0], ["gold", box([.07, .53], [-1.09, -.95], [-.23, .23])], ["black", bar([.3, -1.05, 0], [.3, -1.12, 0], .17)], ["silver", bar([.3, -1.1, 0], [.3, -1.42, 0], .06)], ...wing([["back", prism("z", [[-.12, -1.38], [.12, -1.38], [1.34, -1.88], [-1.34, -1.88]], .004, .03)]])],
+    ] },
+  ] };
+};
+export const SATELLITES = { "Sentinel-1": sentinel1, "Sentinel-2": sentinel2, "Sentinel-3": sentinel3, "Landsat 8, 9": landsat };
 
 /* ---------- the stage ---------- */
 const paint = (w, h, base, draw) => { const c = document.createElement("canvas"), g = c.getContext("2d"); c.width = w; c.height = h; g.fillStyle = base; g.fillRect(0, 0, w, h); draw(g); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t; };
@@ -165,25 +289,49 @@ const PICTURES = {
   slots: () => paint(616, 588, "#f1ebe4", (g) => {      // a tile of the radar (700 px per metre): rows of small slots, lying and standing in turn
     g.fillStyle = "#4b5254"; for (let i = 0; i < 28; i++) for (let j = 0; j < 20; j++) (i + j) % 2 ? g.fillRect(i * 22 + 4, j * 29.4 + 12, 14, 5) : g.fillRect(i * 22 + 9, j * 29.4 + 8, 4, 13); g.fillRect(0, 0, 1, 588); g.fillRect(615, 0, 1, 588);
   }),
+  fields: () => paint(1500, 840, "#0f242b", (g) => {      // a panel of Sentinel-3 (600 px per metre): three fields of cells with dark gaps between them, a pale mark at every corner of a cell
+    for (const [x, w, n] of [[0, 508, 20], [534, 356, 14], [916, 584, 23]]) { tiles(g, x, 2, w, 836, n, 17); g.fillStyle = "#8b989b"; for (let i = 1; i < n; i++) for (let j = 1; j < 17; j++) g.fillRect(x + i * w / n - 2, j * 49.2, 4, 4); }
+    g.fillStyle = "#0f242b"; g.fillRect(534, 396, 356, 50);
+  }),
 };
+
+
+// light: a pale room with a bright ceiling and two windows, for soft light and for the foil to mirror
+export const daylight = (renderer) => {
+  const room = new Scene(), lamp = (color, power, size, at) => { const m = new Mesh(size ? new BoxGeometry(...size) : new SphereGeometry(20, 32, 16), new MeshBasicMaterial({ color: new Color(color).multiplyScalar(power), side: size ? 0 : BackSide })); if (at) m.position.set(...at); room.add(m); };
+  lamp("#b9c4c8", .55); lamp("#fff4e2", 3.6, [16, .5, 16], [0, 14, 0]); lamp("#ffffff", 3, [.5, 13, 9], [-14, 4, 7]); lamp("#ffe6c4", 2.6, [.5, 12, 5], [15, 3, 3]); lamp("#d8cbb8", .95, [30, .5, 30], [0, -12, 0]);
+  const maker = new PMREMGenerator(renderer), { texture } = maker.fromScene(room, .02); maker.dispose(); return texture;
+};
+const SKINS = {
+  foil: { color: "#f2bd68", metalness: .8, roughness: .32, emissive: "#e8a94c", emissiveIntensity: .09 }, gold: { color: "#f2bd68", metalness: .75, roughness: .38, emissive: "#e8a94c", emissiveIntensity: .09 }, silver: { color: "#c3cbcd", metalness: .55, roughness: .4 }, pale: { color: "#f3ede6", metalness: 0, roughness: .6 }, cream: { color: "#e9d8b0", metalness: .1, roughness: .5 },
+  black: { color: "#1d2224", metalness: 0, roughness: .6 }, back: { color: "#454b4e", metalness: 0, roughness: .7 }, copper: { color: "#cc8c56", metalness: .6, roughness: .5, emissive: "#b8702a", emissiveIntensity: .08 },
+  cells: { picture: "cells", metalness: .1, roughness: .3, envMapIntensity: .4 }, rows: { picture: "rows", metalness: .1, roughness: .3, envMapIntensity: .65 }, slots: { picture: "slots", metalness: 0, roughness: .6, emissive: "#ffffff", emissiveIntensity: .3 },
+  dark: { color: "#454b4e", metalness: .7, roughness: .34 }, fields: { picture: "fields", metalness: .1, roughness: .3, envMapIntensity: .5 },
+}, pictures = {};      // "hit" is not a skin: it is never drawn, but it can be pointed at
+const ends = (points) => points.reduce(([low, high], p) => [low.min(p), high.max(p)], [V([99, 99, 99]), V([-99, -99, -99])]);
+export function build(name, environment) {      // the satellite as three.js groups, one for each piece: { turn, parts, pieces, meshes, clouds }
+  const made = SATELLITES[name](), pieces = [], meshes = [], clouds = [[], []];      // clouds: the points of the whole satellite, together and apart
+  for (const part of made.parts) for (const [out, ...shapes] of part.pieces) {
+    const piece = new Group(), by = {}, met = new Set(); piece.out = V(out); pieces.push(piece); for (const [skin, list] of shapes) (by[skin] ??= []).push(...list);
+    for (const [skin, list] of Object.entries(by)) {
+      const g = new BufferGeometry(), put = (key, size, f) => g.setAttribute(key, new Float32BufferAttribute(list.flatMap(f), size));
+      put("position", 3, (t) => t.at.flatMap((p) => { if (!met.has(p)) { met.add(p); clouds.forEach((c, k) => c.push(p.clone().addScaledVector(piece.out, k))); } return [p.x, p.y, p.z]; }));
+      put("normal", 3, (t) => t.out.flatMap((n) => [n.x, n.y, n.z])); put("uv", 2, (t) => t.uv?.flat() ?? [0, 0, 0, 0, 0, 0]); put("color", 3, (t) => Array(9).fill(t.tint ?? 1));
+      const { picture, ...look } = SKINS[skin] ?? {}, map = picture ? pictures[picture] ??= PICTURES[picture]() : null, m = new Mesh(g, new MeshStandardMaterial({ ...look, map, emissiveMap: map, envMap: look.envMapIntensity ? environment : null, vertexColors: true, premultipliedAlpha: true, blending: NoBlending })); m.castShadow = m.receiveShadow = true; m.part = part; m.visible = skin !== "hit"; meshes.push(m); piece.add(m);
+    }
+    const [low, high] = ends([...met]); part.size = Math.max(part.size ?? 0, low.distanceTo(high));
+  }
+  return { ...made, pieces, meshes, clouds };
+}
 
 export function stage(canvas, options) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, ...options });
   renderer.toneMapping = NeutralToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene(), camera = new PerspectiveCamera(22, 1, .1, 200), pivot = new Group(), craft = new Group(); scene.add(pivot); pivot.add(craft); craft.rotation.x = Math.PI / 2;
-
-  // light: a pale room with a bright ceiling and two windows, for soft light and for the foil to mirror; one lamp for the shadows
-  const room = new Scene(), lamp = (color, power, size, at) => { const m = new Mesh(size ? new BoxGeometry(...size) : new SphereGeometry(20, 32, 16), new MeshBasicMaterial({ color: new Color(color).multiplyScalar(power), side: size ? 0 : BackSide })); if (at) m.position.set(...at); room.add(m); };
-  lamp("#b9c4c8", .55); lamp("#fff4e2", 3.6, [16, .5, 16], [0, 14, 0]); lamp("#ffffff", 3, [.5, 13, 9], [-14, 4, 7]); lamp("#ffe6c4", 2.6, [.5, 12, 5], [15, 3, 3]); lamp("#d8cbb8", .95, [30, .5, 30], [0, -12, 0]);
-  const light = () => { const maker = new PMREMGenerator(renderer); scene.environment = maker.fromScene(room, .02).texture; maker.dispose(); for (const { material } of meshes) if (material.envMap) material.envMap = scene.environment; };
+  const light = () => { scene.environment = daylight(renderer); for (const { material } of meshes) if (material.envMap) material.envMap = scene.environment; };
   let pieces = [], meshes = [], states, last; scene.environmentIntensity = .8; light(); canvas.addEventListener("webglcontextrestored", light);      // a phone may drop the graphics of a page in the background; the light has to be drawn again
   const sun = new DirectionalLight("#fff1dc", 2.4), eye = sun.shadow.camera; sun.position.set(-7, 11, 9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 2; sun.shadow.normalBias = .02; eye.near = 1; eye.far = 32; scene.add(sun);
 
-  const skins = {
-    foil: { color: "#f2bd68", metalness: .8, roughness: .32, emissive: "#e8a94c", emissiveIntensity: .09 }, gold: { color: "#f2bd68", metalness: .75, roughness: .38, emissive: "#e8a94c", emissiveIntensity: .09 }, silver: { color: "#c3cbcd", metalness: .55, roughness: .4 }, pale: { color: "#f3ede6", metalness: 0, roughness: .6 }, cream: { color: "#e9d8b0", metalness: .1, roughness: .5 },
-    black: { color: "#1d2224", metalness: 0, roughness: .6 }, back: { color: "#454b4e", metalness: 0, roughness: .7 }, copper: { color: "#cc8c56", metalness: .6, roughness: .5, emissive: "#b8702a", emissiveIntensity: .08 },
-    cells: { picture: "cells", metalness: .1, roughness: .3, envMapIntensity: .4 }, rows: { picture: "rows", metalness: .1, roughness: .3, envMapIntensity: .65 }, slots: { picture: "slots", metalness: 0, roughness: .6, emissive: "#ffffff", emissiveIntensity: .3 },
-  }, pictures = {};      // "hit" is not a skin: it is never drawn, but it can be pointed at
   const ray = new Raycaster(), spot = new Vector2(), mix = (a, b, t) => a + (b - a) * t;
   const stand = ({ rim }, yaw, pitch, aspect) => {      // how far away to stand so that nothing leaves the picture: mostly for this turn, a little for the worst one, so that turning does not feel like zooming
     const half = Math.tan(camera.fov * Math.PI / 360) * .92, [c, s] = [Math.cos(pitch), Math.sin(pitch)];
@@ -195,23 +343,12 @@ export function stage(canvas, options) {
     camera.position.z = d; camera.near = Math.max(.1, d - reach * 2); camera.far = d + reach * 2; camera.setViewOffset(width, height, x * width, y * height, width / zoom, height / zoom);      // looking closer cuts a window out of the picture
     craft.position.set(-mid.x, mid.z, -mid.y); for (const p of pieces) p.position.copy(p.out).multiplyScalar(apart); pivot.rotation.set(pitch, yaw, 0); return reach;
   };
-  const touch = (x, y) => { ray.setFromCamera(spot.set(x * 2 - 1, 1 - y * 2), camera); return ray.intersectObjects(meshes, false)[0]?.object.part; }, ends = (points) => points.reduce(([low, high], p) => [low.min(p), high.max(p)], [V([99, 99, 99]), V([-99, -99, -99])]);
+  const touch = (x, y) => { ray.setFromCamera(spot.set(x * 2 - 1, 1 - y * 2), camera); return ray.intersectObjects(meshes, false)[0]?.object.part; };
   return {
     renderer, scene, camera, craft,
     show(name) {      // build a satellite; gives back { turn, parts }
       for (const m of meshes) { m.geometry.dispose(); m.material.dispose(); }
-      craft.clear(); pieces = []; meshes = []; const made = SATELLITES[name]();
-      const clouds = [[], []];      // the points of the whole satellite, together and apart
-      for (const part of made.parts) for (const [out, ...shapes] of part.pieces) {
-        const piece = new Group(), by = {}, met = new Set(); piece.out = V(out); pieces.push(piece); craft.add(piece); for (const [skin, list] of shapes) (by[skin] ??= []).push(...list);
-        for (const [skin, list] of Object.entries(by)) {
-          const g = new BufferGeometry(), put = (key, size, f) => g.setAttribute(key, new Float32BufferAttribute(list.flatMap(f), size));
-          put("position", 3, (t) => t.at.flatMap((p) => { if (!met.has(p)) { met.add(p); clouds.forEach((c, k) => c.push(p.clone().addScaledVector(piece.out, k))); } return [p.x, p.y, p.z]; }));
-          put("normal", 3, (t) => t.out.flatMap((n) => [n.x, n.y, n.z])); put("uv", 2, (t) => t.uv?.flat() ?? [0, 0, 0, 0, 0, 0]); put("color", 3, (t) => Array(9).fill(t.tint ?? 1));
-          const { picture, ...look } = skins[skin] ?? {}, map = picture ? pictures[picture] ??= PICTURES[picture]() : null, m = new Mesh(g, new MeshStandardMaterial({ ...look, map, emissiveMap: map, envMap: look.envMapIntensity ? scene.environment : null, vertexColors: true, premultipliedAlpha: true, blending: NoBlending })); m.castShadow = m.receiveShadow = true; m.part = part; m.visible = skin !== "hit"; meshes.push(m); piece.add(m);
-        }
-        const [low, high] = ends([...met]); part.size = Math.max(part.size ?? 0, low.distanceTo(high));
-      }
+      const made = build(name, scene.environment), { clouds } = made; craft.clear(); ({ pieces, meshes } = made); craft.add(...pieces);
       states = clouds.map((cloud) => {
         const [low, high] = ends(cloud), mid = low.add(high).divideScalar(2), rim = new Set();
         for (let i = 0; i < 12; i++) for (let j = -3; j <= 3; j++) { const [a, b] = [i * Math.PI / 6, j * Math.PI / 6.6], way = V([Math.cos(a) * Math.cos(b), Math.sin(a) * Math.cos(b), Math.sin(b)]); let best, far = -99; for (const p of cloud) { const d = p.dot(way); if (d > far) { far = d; best = p; } } rim.add(best); }

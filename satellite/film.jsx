@@ -10,20 +10,20 @@ function Satellite({ satellite, pose }) {      // draws one pose; the same frame
   useLayoutEffect(() => {
     const s = live.current ??= { stage: stage(canvas.current, { preserveDrawingBuffer: true }) };
     if (s.name !== satellite) { s.name = satellite; s.made = s.stage.show(satellite); }
-    const [yaw, pitch] = s.made.turn, { turned = 0, dip = 0, ...rest } = pose; s.stage.draw({ width, height, dpr: devicePixelRatio, yaw: (yaw + turned) * RAD, pitch: (pitch - dip) * RAD, ...rest });
+    const [yaw, pitch] = s.made.turn, { turned = 0, dip = 0, ...rest } = pose; s.stage.draw({ width, height, dpr: devicePixelRatio, yaw: (yaw + turned) * RAD, pitch: (pitch + (pitch < 0 ? dip : -dip)) * RAD, ...rest });
   });
   return <canvas ref={canvas} style={{ width, height }} />;
 }
 
 const Picture = ({ satellite }) => <Satellite satellite={satellite} pose={{}} />;      // see-through background: the still on the page
 
-function Film({ satellite, ground, apart, dip }) {      // one slow turn that dips to show the underside; the parts drift apart and come back; the last frame meets the first
+function Film({ satellite, ground, apart, dip }) {      // one slow turn that tips to show the other side; the parts drift apart and come back; the last frame meets the first
   const t = useCurrentFrame() / useVideoConfig().durationInFrames, ease = { easing: Easing.inOut(Easing.cubic), extrapolateLeft: "clamp", extrapolateRight: "clamp" };
   return <AbsoluteFill style={{ background: ground }}><Satellite satellite={satellite} pose={{ turned: t * 360, dip: dip * (1 - Math.cos(t * 2 * Math.PI)) / 2, apart: apart * interpolate(t, [.12, .4, .6, .88], [0, 1, 1, 0], ease) }} /></AbsoluteFill>;
 }
 
 registerRoot(() => <>
   <Still id="picture" component={Picture} width={816} height={380} defaultProps={{ satellite: "Sentinel-2" }} />
-  <Composition id="film" component={Film} width={1920} height={1080} fps={30} durationInFrames={420} defaultProps={{ satellite: "Sentinel-2", ground: "#cebeb5", apart: 1, dip: 44, seconds: 14 }}
+  <Composition id="film" component={Film} width={1920} height={1080} fps={30} durationInFrames={420} defaultProps={{ satellite: "Sentinel-2", ground: "#b7d0cd", apart: 1, dip: 44, seconds: 14 }}
     calculateMetadata={({ props }) => ({ durationInFrames: Math.round(props.seconds * 30) })} />
 </>);
