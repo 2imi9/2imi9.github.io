@@ -40,7 +40,7 @@ function Film({ dark, loop }) {      // the whole film, with the sentence, the l
         {STEPS.map((s, i) => <div key={s.name} style={{ position: "absolute", left: `${i * 100 / STEPS.length}%`, top: -6, marginLeft: -7, width: 15, height: 15, borderRadius: 9, background: ink }}><div style={{ position: "absolute", top: 22, left: 7, fontSize: 26, fontWeight: i === n ? 600 : 400 }}>{s.name}</div></div>)}
       </div>
     </div>
-    <div style={{ position: "absolute", left: 200, right: 200, bottom: 24, fontSize: 19, lineHeight: 1.4, opacity: .8 }}>Real images. Predictions, weights and embeddings from OlmoEarth-v1-Base by Ai2 (OlmoEarth Artifact License, huggingface.co/allenai/OlmoEarth-v1-Base). Contains modified Copernicus Sentinel data 2026 (radar processed by Catalyst, CC BY 4.0) and Landsat data courtesy of the U.S. Geological Survey.</div>
+    <div style={{ position: "absolute", left: 200, right: 200, bottom: 24, fontSize: 19, lineHeight: 1.4, opacity: .8 }}>Real images. Predictions, weights and embeddings from OlmoEarth-v1-Base by Ai2 (OlmoEarth Artifact License, huggingface.co/allenai/OlmoEarth-v1-Base). Contains modified Copernicus Sentinel data 2026 (radar processed by Catalyst, CC BY 4.0) and Landsat data courtesy of the U.S. Geological Survey. Solar cells: NASA.</div>
   </AbsoluteFill>;
 }
 
