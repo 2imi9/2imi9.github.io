@@ -4,7 +4,7 @@ A one-page personal site for GitHub Pages: plain HTML, CSS and a little JavaScri
 
 ## Make it yours
 
-1. **`index.html`**: edit the name, introduction, Experience lines, the project list and the LinkedIn address. The icons under the introduction are one line each; delete a line to drop one. In Plain they are the only contact.
+1. **`index.html`**: edit the name, introduction, Experience lines, the project list and the LinkedIn address. The icons under the introduction are one line each; delete a line to drop one. In Plain they are the only contact. The second address under Say hello, and the seal beside the words, are in the `contact` section.
 2. **`main.js`**: set `githubUser`, `email` and the projects to list in `featured`. The GitHub and email icons use these too. Descriptions and stars load from GitHub. Until it answers, and when it does not, visitors see the list in `index.html`, so change both.
 3. **`styles.css`**: each view has its own colors, at the start of its block. In the color view all sections are folders in one color, `--sea`, with depth lines in `--line`; its paper and ink are at the top of the file. Light and dark follow the visitor's system setting. Nearly all text sizes are in `rem` (`1rem` is normally 16px), so they follow the visitor's own text size.
 
@@ -34,7 +34,7 @@ The kelp in the card of the kelpcheck project is drawn live by `kelp.js`, only i
 
 ## Satellites
 
-Sentinel-1, Sentinel-2, Sentinel-3 and Landsat 8 in 3D, in the color view. Visitors can turn them, look closer, point at or tap a part, and take them apart, with a mouse, a finger or the keyboard. A click on the satellite's own name brings back the first view. The model loads only when the folder comes near, and never in Plain. The big name behind it comes from `data-poster` in `index.html`, where a space starts the second row; its letters drift apart together with the satellite.
+Sentinel-1, Sentinel-2, Sentinel-3 and Landsat 8 in 3D, in the color view. Visitors can turn them, look closer, point at or tap a part, and take them apart, with a mouse, a finger or the keyboard. A click on the satellite's own name brings back the first view. The model loads only when the folder comes near, and never in Plain. The big name behind it comes from `data-poster` in `index.html`, where a space starts the second row; its letters drift apart together with the satellite. Its font is SN Pro, which was drawn round: `.poster` in `styles.css`. `satellite.js` loads only the letters the names need.
 
 - `satellite/model.js` builds all four from simple shapes, in metres, with about 55,000 triangles each. To change what a part says, edit its `does`. The color and the shine of the surfaces are in `SKINS`, the gold of each satellite's foil in `AMBER` just below.
 - `satellite/foil.webp`, `light.webp` and `cells.webp` make the surfaces look real: the creases of the foil, the room that the metal mirrors, and the solar cells. `satellite/make.py` makes them from four free files; it says at the top where to get them. If one is missing, the satellite is drawn without it.

@@ -24,7 +24,7 @@
 <script>{ const late = setTimeout(() => { const font = document.getElementById("font"); if (font) { font.media = "print"; document.head.append(font); } }, 1000); document.addEventListener("load", (e) => { if (e.target.id === "font") { clearTimeout(late); e.target.media = "all"; } }, true); }      /* a font server that does not answer must not hold up the page: after a second it goes on, and the letters follow when they can */</script>
 <link rel="stylesheet" id="font" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600;700;800;900&display=swap">
 <!-- The mark after a file's name changes with the file, so that browsers fetch it again. It may stay as it is when you edit a file by hand. -->
-<link rel="stylesheet" href="styles.css?f7cf5bc1">
+<link rel="stylesheet" href="styles.css?85d9a964">
 <script type="importmap">{"imports": {"./model/film.js": "./model/film.js?15afdb10", "./satellite/model.js": "./satellite/model.js?b8aead59", "./satellite/three.min.js": "./satellite/three.min.js?42a2a55a"}}</script>
 <script>try { if (localStorage.getItem("view") === "color" && CSS.supports("color", "light-dark(#000, #fff)")) document.documentElement.dataset.view = "color"; } catch { /* private window: stay plain */ }</script>
 </head>
@@ -128,9 +128,16 @@
   </section>
 
   <section id="contact" class="band">
-    <h2>Say hello</h2>
+    <h2>Say hello <svg class="seal" viewBox="0 0 100 84" aria-hidden="true"><clipPath id="above"><path d="M-9 77H3q5.9-4 11.8 0t11.8 0 11.8 0 11.8 0 11.8 0 11.8 0 11.8 0 11.8 0H110V-9H-9Z"/></clipPath><g clip-path="url(#above)"><g class="bob">
+      <g class="hand"><path d="M69 88C69.5 74 74 62.5 80.5 55.5 84.5 51 88.5 46.5 92.5 45 95.5 44 98 46.5 97 49.5 95.5 55 90.5 62 87.5 69 85.5 74 84.5 80 84.5 88Z"/><path class="face" d="M88.5 48.5l-1.8 4M92.3 47.5l-2 4.3"/></g>
+      <path d="M11 90C14 71 21.5 62 22 51.5 22.3 45 20.5 40 20.5 33 20.5 17 32 7.5 46 7.5S71.5 17 71.5 33C71.5 40 69.7 45 70 51.5 70.5 62 78 71 81 90Z"/>
+      <path class="spots" d="M40 14.5h0M47 12h0M52.5 16h0M45.5 19h0M31.5 62h0M60 60h0M54 68h0M38 69h0"/>
+      <path class="face" d="M36.5 45.5C37 50 45 50.5 46 44.5 47 50.5 55 50 55.5 45.5M32 43.5Q24 41.5 15.5 42M32.5 46.8Q25 47.2 17 50M60 43.5Q68 41.5 76.5 42M59.5 46.8Q67 47.2 75 50"/>
+      <path class="dark" d="M30.7 31.5a4.3 4.8 0 1 0 8.6 0 4.3 4.8 0 1 0-8.6 0M52.7 31.5a4.3 4.8 0 1 0 8.6 0 4.3 4.8 0 1 0-8.6 0M41.8 38.6C41.8 36.6 50.2 36.6 50.2 38.6 50.2 41 47.5 43 46 43S41.8 41 41.8 38.6Z"/><path d="M35.15 29.7a1.45 1.45 0 1 0 2.9 0 1.45 1.45 0 1 0-2.9 0M57.15 29.7a1.45 1.45 0 1 0 2.9 0 1.45 1.45 0 1 0-2.9 0"/>
+    </g></g><path class="water" d="M3 77q5.9-4 11.8 0t11.8 0 11.8 0 11.8 0 11.8 0 11.8 0 11.8 0 11.8 0"/></svg></h2>
     <p class="ask">For open-source collaborations, email me.</p>
     <p class="address"><a data-email id="email" href="mailto:zimingqi26@gmail.com">zimingqi26@gmail.com</a></p>
+    <p class="school"><a href="mailto:qi.zim@northeastern.edu">qi.zim@northeastern.edu</a></p>
   </section>
 </main>
 
@@ -141,7 +148,7 @@
 <script src="ocean.js?52ef1f24"></script>
 <script src="sea.js?3efa1a6c"></script>
 <script src="kelp.js?ec198660"></script>
-<script src="satellite.js?21d0dfa5"></script>
+<script src="satellite.js?f223fa36"></script>
 <script src="model.js?8ffec43a"></script>
 </body>
 </html>
