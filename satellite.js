@@ -8,9 +8,9 @@
   const view = { yaw: 0, pitch: 0, zoom: 1, x: 0, y: 0, apart: 0, solid: 1 }, goal = { ...view };      // where it is, and where it is going
   let stage, work, parts = [], kept, name, front, hint = HAND, chosen = buttons.find((b) => b.getAttribute("aria-pressed") === "true") ?? buttons[0], idle = true, over = false, seen = false, frame = 0, last = 0, drawn = 0, phase = 0;
 
-  const CLOSER = { LA: .05, AT: .08, "L-": .03 };      // these pairs of big letters would stand too far apart: how much of a letter they move together
+  const CLOSER = { LA: .03, AT: .07, "L-": .06, "-1": .12 };      // these pairs of big letters would stand too far apart: how much of a letter they move together
   const spell = (b) => {      // the name in big letters behind the model; each letter knows where it drifts when the satellite is taken apart
-    const [first, ...rest] = b.dataset.poster.split(" "); poster.replaceChildren(...[first, rest.join(" ")].map((word, j) => { const row = document.createElement("span"); row.append(...[...word].map((letter, i) => { const l = document.createElement("i"), r = (n) => { const v = Math.sin((i + j * 7) * 12.9 + n * 78.2) * 43758.5; return v - Math.floor(v) - .5; }; l.textContent = letter; l.style.cssText = `margin-left:${-(CLOSER[word.slice(i - 1, i + 1).toUpperCase()] ?? 0)}em;--x:${((i - (word.length - 1) / 2) * .13 + r(1) * .1).toFixed(3)};--y:${((j - .5) * .16 + r(2) * .24).toFixed(3)};--r:${(r(3) * 34).toFixed(1)}`; return l; })); return row; }));
+    const [first, ...rest] = b.dataset.poster.split(" "); poster.replaceChildren(...[first, rest.join(" ")].map((word, j) => { const row = document.createElement("span"); row.append(...[...word].map((letter, i) => { const l = document.createElement("i"), r = (n) => { const v = Math.sin((i + j * 7) * 12.9 + n * 78.2) * 43758.5; return v - Math.floor(v) - .5; }; l.textContent = letter; l.dataset.l = letter.toUpperCase(); l.style.cssText = `margin-left:${-(CLOSER[word.slice(i - 1, i + 1).toUpperCase()] ?? 0)}em;--x:${((i - (word.length - 1) / 2) * .13 + r(1) * .1).toFixed(3)};--y:${((j - .5) * .16 + r(2) * .24).toFixed(3)};--r:${(r(3) * 34).toFixed(1)}`; return l; })); return row; }));
   };
   spell(chosen);
   const say = (part) => { line.textContent = part ? `${part.name}: ${part.does}.` : hint; };
@@ -90,7 +90,8 @@
     box.append(canvas, tip); box.tabIndex = 0; box.setAttribute("role", "application"); listen(); new ResizeObserver(wake).observe(box); calm.addEventListener("change", wake); cancelAnimationFrame(frame); step(performance.now()); area.classList.add("live");
   }
   const letters = () => {      // the font of the big letters, and only the letters the names need: 2 KB
-    const link = document.createElement("link"); link.rel = "stylesheet"; link.href = "https://fonts.googleapis.com/css2?family=SN+Pro:wght@700&display=swap&text=" + encodeURIComponent([...new Set(buttons.map((b) => b.dataset.poster).join("").toUpperCase())].join("")); document.head.append(link);
+    const link = document.createElement("link"); link.rel = "stylesheet"; link.href = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@116,800&display=swap&text=" + encodeURIComponent([...new Set(buttons.map((b) => b.dataset.poster).join("").toUpperCase())].join("")); document.head.append(link);
+    link.onload = async () => { if ((await document.fonts.load("800 1em Archivo", "SENT")).length) poster.classList.add("cut"); };      // the cuts are made for this font alone
   };
   const near = new IntersectionObserver((notes) => { if (notes.at(-1).isIntersecting) { near.disconnect(); letters(); start(); } }, { rootMargin: "900px" }); near.observe(box);
   new IntersectionObserver((notes) => { seen = notes.at(-1).isIntersecting; wake(); }).observe(box);

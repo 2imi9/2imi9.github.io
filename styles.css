@@ -94,11 +94,12 @@ figcaption p { max-width: 30em; }
 .address a, .school a { display: inline-block; padding-block: 6px; }
 .school { margin-top: -6px; }
 #contact h2 { position: relative; width: fit-content; }
-.seal { position: absolute; left: calc(100% + .3em); bottom: -.02em; height: 1.9em; fill: light-dark(#f5efeb, #f3ebe8); overflow: visible; --dark: light-dark(#363636, #1f4147); }      /* waves from the water, beside the words and without moving them */
-.seal :is(.face, .water, .spots) { fill: none; stroke: var(--dark); stroke-width: 1.5; stroke-linecap: round; } .seal .dark { fill: var(--dark); } .seal .spots { stroke-width: 3.2; opacity: .3; } .seal .water { stroke: var(--line); stroke-width: 2.6; }
-@media (prefers-reduced-motion: no-preference) { .seal .bob { animation: bob 7s ease-in-out infinite; } .seal .hand { transform-origin: 77px 84px; animation: wave 9s ease-in-out infinite; } }
-@keyframes bob { 50% { transform: translateY(2.4px); } }
-@keyframes wave { 0%, 48%, 100% { transform: none; } 12%, 36% { transform: rotate(-7deg); } 24% { transform: rotate(9deg); } }
+.seal { position: absolute; left: calc(100% + .22em); bottom: -.02em; width: 2.95em; aspect-ratio: 3 / 2; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; --dark: light-dark(#363636, #1f4147); }      /* lies beside the words and never moves them; seal.js moves its body */
+.seal svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.seal .fur { fill: light-dark(#f5efeb, #f3ebe8); } .seal .shade { fill: light-dark(#dcdedb, #c9d2d0); } .seal .hand .shade { fill: light-dark(#d0d6d3, #b5c5c3); } .seal .dark { fill: var(--dark); } .seal .spot { fill: var(--dark); opacity: .3; } .seal .line { fill: none; stroke: var(--dark); stroke-linecap: round; stroke-linejoin: round; }
+.seal .shut, .seal.happy .eyes { visibility: hidden; } .seal.happy .shut { visibility: visible; }
+@media (prefers-reduced-motion: no-preference) { .seal svg { transform-origin: 50% 92%; animation: breathe 5.6s ease-in-out infinite; } }
+@keyframes breathe { 50% { transform: scale(1.006, 1.022); } }
 footer { padding-block: 26px; font-size: .875rem; color: var(--muted); }
 .source { float: right; }
 
@@ -180,8 +181,21 @@ footer { padding-block: 26px; font-size: .875rem; color: var(--muted); }
   #satellites { display: grid; grid-template-columns: 300px minmax(0, 1fr); column-gap: clamp(20px, 3vw, 40px); align-items: center; padding-block: 0; padding-inline-end: max(0px, calc((100% - 1240px) / 2)); }
   .stage { position: relative; grid-area: 1 / 2; height: clamp(280px, 30vw, 380px); cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }   /* sideways turns it, up and down still scrolls the page */
   /* the name of the satellite as a poster behind it; the letters drift apart with the parts (satellite.js) */
-  .poster { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font-family: "SN Pro", var(--sans); font-weight: 700; font-size: min(30.8cqw, 56.5cqh); line-height: .78; letter-spacing: .02em; text-transform: uppercase; color: var(--poster); text-shadow: none; pointer-events: none; --apart: 0; scale: calc(1 - .18 * var(--apart)); }   /* it shrinks a little meanwhile, so that no letter leaves the folder */
+  .poster { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font-family: Archivo, var(--sans); font-weight: 800; font-stretch: 116%; font-size: min(24.8cqw, 56.5cqh); line-height: .78; letter-spacing: .01em; text-transform: uppercase; color: var(--poster); text-shadow: none; pointer-events: none; --apart: 0; scale: calc(1 - .18 * var(--apart)); }   /* it shrinks a little meanwhile, so that no letter leaves the folder */
   .poster span { display: flex; justify-content: space-between; white-space: pre; } .poster i { display: inline-block; font-style: normal; transform: translate(calc(var(--x) * var(--apart) * 1em), calc(var(--y) * var(--apart) * 1em)) rotate(calc(var(--r) * var(--apart) * 1deg)); }
+  /* sharp letters: one slanted cut in each, all at 45 degrees; the numbers fit Archivo at this width and weight, so they wait for that font (.cut) */
+  .poster.cut i[data-l="E"] { clip-path: polygon(0em 0em, .781em 0em, .594em .187em, .594em .24em, .814em .24em, .814em .78em, 0em .78em); }
+  .poster.cut i[data-l="N"] { clip-path: polygon(0em 0em, .926em 0em, .926em .431em, .577em .78em, 0em .78em); }
+  .poster.cut i[data-l="T"] { clip-path: polygon(0em 0em, .796em 0em, .796em .223em, .239em .78em, 0em .78em); }
+  .poster.cut i[data-l="I"] { clip-path: polygon(.313em 0em, .367em 0em, .367em .78em, 0em .78em, 0em .313em); }
+  .poster.cut i[data-l="L"] { clip-path: polygon(0em 0em, .717em 0em, .717em .533em, .47em .78em, 0em .78em); }
+  .poster.cut i[data-l="D"] { clip-path: polygon(.319em 0em, .879em 0em, .879em .78em, 0em .78em, 0em .319em); }
+  .poster.cut i[data-l="-"] { clip-path: polygon(.569em 0em, .597em 0em, .083em .78em, -.211em .78em); }
+  .poster.cut i[data-l="1"] { clip-path: polygon(0em 0em, .5em 0em, .5em .506em, .283em .723em, .283em .4em, 0em .4em); }
+  .poster.cut i[data-l="2"] { clip-path: polygon(0em 0em, .737em 0em, .737em .513em, .47em .78em, 0em .78em); }
+  .poster.cut i[data-l="A"] { clip-path: polygon(evenodd, 0em 0em, .876em 0em, .876em .78em, 0em .78em, 0em 0em, .352em .4em, .404em .4em, .316em .615em, .264em .615em, .352em .4em); }
+  .poster.cut i[data-l="8"] { clip-path: polygon(evenodd, 0em 0em, .749em 0em, .749em .78em, 0em .78em, 0em 0em, 0em .722em, 0em .785em, .262em .523em, .262em .46em, 0em .722em); }
+  .poster.cut i[data-l="1"] { margin-right: -.135em; }
   .stage.on { cursor: pointer; } .stage:active { cursor: grabbing; }
   .stage:focus-visible { outline-offset: -8px; border-radius: var(--round); }
   .stage > :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
