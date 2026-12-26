@@ -94,7 +94,9 @@ figcaption p { max-width: 30em; }
 .address a, .school a { display: inline-block; padding-block: 6px; }
 .school { margin-top: -6px; }
 #contact h2 { position: relative; width: fit-content; }
-.seal { position: absolute; left: calc(100% + .22em); bottom: -.02em; width: 2.95em; aspect-ratio: 3 / 2; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; --dark: light-dark(#363636, #1f4147); }      /* lies beside the words and never moves them; seal.js moves its body */
+.perch { position: relative; display: inline-block; width: 1.4em; height: 0; }      /* an empty box as high as nothing: it stands exactly on the line of the words */
+.seal { position: absolute; left: 0; bottom: -.078em; width: 1.47em; aspect-ratio: 3 / 2; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; --dark: light-dark(#363636, #1f4147); }      /* lies on the line of the words and is as high as their letters; seal.js moves its body */
+.seal::after { content: ""; position: absolute; inset: -.45em -.35em -.45em -.15em; }      /* a finger may land a little beside it */
 .seal svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .seal .fur { fill: light-dark(#f5efeb, #f3ebe8); } .seal .shade { fill: light-dark(#dcdedb, #c9d2d0); } .seal .hand .shade { fill: light-dark(#d0d6d3, #b5c5c3); } .seal .dark { fill: var(--dark); } .seal .spot { fill: var(--dark); opacity: .3; } .seal .line { fill: none; stroke: var(--dark); stroke-linecap: round; stroke-linejoin: round; }
 .seal .shut, .seal.happy .eyes { visibility: hidden; } .seal.happy .shut { visibility: visible; }

@@ -34,7 +34,7 @@ The kelp in the card of the kelpcheck project is drawn live by `kelp.js`, only i
 
 ## The seal
 
-The seal beside Say hello, in the color view, now and then pats its belly. Click it, tap it or press Enter on it, and it closes its eyes, pats harder and bounces. It is a small drawing inside `index.html`, not a picture file: `seal.js` moves every point of it, so that the whole body wobbles like one soft piece. The numbers at the top of that file say how fast it wobbles, how soon it comes to rest, how far a pat pushes and how high it hops. For visitors who asked their device for less motion it only closes its eyes. To drop it, delete the button with the class `seal` and the `seal.js` line from `index.html`.
+The seal beside Say hello, in the color view, now and then pats its belly. Click it, tap it or press Enter on it, and it closes its eyes, pats harder and bounces. It is a small drawing inside `index.html`, not a picture file: `seal.js` moves every point of it, so that the whole body wobbles like one soft piece. It lies on the line of the words and is as high as their letters; its size stands at `.seal` in `styles.css`. The numbers at the top of that file say how fast it wobbles, how soon it comes to rest, how far a pat pushes and how high it hops. For visitors who asked their device for less motion it only closes its eyes. To drop it, delete the button with the class `seal` and the `seal.js` line from `index.html`.
 
 ## Satellites
 
